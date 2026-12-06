@@ -1,0 +1,21 @@
+{
+  "name": "echange/flight-app",
+  "description": "Site d'echange d'objet",
+  "require": {
+    "flightphp/core": "*",
+    "mikecao/flight": "^2.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "controllers\\": "app/controllers/",
+      "services\\": "app/services/",
+      "repositories\\": "app/repositories/"
+    }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true
+  },
+  "minimum-stability": "stable",
+  "require-dev": {}
+}
