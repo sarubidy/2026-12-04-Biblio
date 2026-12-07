@@ -9,19 +9,23 @@ require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/ObjetRepository.php';
 
 // Accueil
-Flight::route('GET /', function () {
-    Flight::render('auth/login');
-});
+Flight::route('GET /', ['LoginController', 'showLogin']);
 
 Flight::route('GET /home', function () {
-    Flight::render('home');
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    if (empty($_SESSION['user'])) {
+        Flight::redirect(BASE_URL . '/');
+        return;
+    }
+    Flight::render('home', ['user' => $_SESSION['user']]);
 });
 
 // Login
-Flight::route('GET /login', function () {
-    Flight::render('auth/login');
-});
+Flight::route('GET /login', ['LoginController', 'showLogin']);
 Flight::route('POST /login', ['LoginController', 'verifyLogin']);
+Flight::route('GET /logout', ['LoginController', 'logout']);
 
 // Inscription
 Flight::route('GET /register', ['AuthController', 'showRegister']);

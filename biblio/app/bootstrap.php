@@ -15,7 +15,7 @@ Flight::register('db', 'PDO', [
     ]
 ], function ($pdo) {
     $pdo->exec('PRAGMA foreign_keys = ON;');
->>>>>>> origin/Dev
+
 });
 
 Flight::set('flight.views.path', __DIR__ . '/views');

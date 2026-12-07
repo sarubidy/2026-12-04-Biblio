@@ -1,28 +1,37 @@
 <?php
 class UserRepository {
   private $pdo;
-  public function __construct(PDO $pdo) { $this->pdo = $pdo; }
+
+  public function __construct(PDO $pdo) {
+    $this->pdo = $pdo;
+  }
 
   public function emailExists($email) {
-    $st = $this->pdo->prepare("SELECT 1 FROM users WHERE email=? LIMIT 1");
+    $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? LIMIT 1");
     $st->execute([(string)$email]);
     return (bool)$st->fetchColumn();
   }
 
   public function create($nom, $prenom, $email, $hash, $telephone) {
     $st = $this->pdo->prepare("
-      INSERT INTO users(nom, prenom, email, password_hash, telephone , role_id )
-      VALUES(?,?,?,?,?,1)
+      INSERT INTO membre (nom, prenoms, email, password_hash, telephone)
+      VALUES (?, ?, ?, ?, ?)
     ");
-    $st->execute([(string)$nom, (string)$prenom, (string)$email, (string)$hash, (string)$telephone]);
+    $st->execute([
+      (string)$nom,
+      (string)$prenom,
+      (string)$email,
+      (string)$hash,
+      (string)$telephone
+    ]);
     return $this->pdo->lastInsertId();
   }
 
-  public function login($email , $passwd ){
-    $st = $this->pdo->prepare("SELECT 1 FROM users WHERE email = ? AND password_hash = ?");
-
-    $st->execute([(String) $email , (String) $passwd]);
-
-    return (bool) $st->fetchColumn();
+  public function findByEmail($email) {
+    $st = $this->pdo->prepare("SELECT * FROM membre WHERE email = ? LIMIT 1");
+    $st->execute([(string)$email]);
+    $user = $st->fetch(PDO::FETCH_ASSOC);
+    return $user ?: null;
   }
 }
+
