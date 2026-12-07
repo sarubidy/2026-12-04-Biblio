@@ -8,9 +8,7 @@ require_once __DIR__ . '/services/ObjetService.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/ObjetRepository.php';
 
-// Login
-require_once __DIR__ . '/controllers/LoginController.php';
-// Page d'accueil
+// Accueil
 Flight::route('GET /', function () {
     Flight::render('auth/login');
 });
@@ -19,11 +17,13 @@ Flight::route('GET /home', function () {
     Flight::render('home');
 });
 
-Flight::route('POST /login' , ['LoginController' , 'verifyLogin']);
+// Login
+Flight::route('GET /login', function () {
+    Flight::render('auth/login');
+});
+Flight::route('POST /login', ['LoginController', 'verifyLogin']);
 
-Flight::route('POST /login' , ['LoginController' , 'verifyLogin']);
-
-// Register
+// Inscription
 Flight::route('GET /register', ['AuthController', 'showRegister']);
-Flight::route('POST /register', ['AuthController', 'postRegisterAjax']);
+Flight::route('POST /register', ['AuthController', 'postRegister']);        // <- corrigé
 Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);

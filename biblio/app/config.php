@@ -1,11 +1,6 @@
 <?php
 
-// aza adino ny configuration base anareo
-
-define('DB_HOST', '127.0.0.1');
-define('DB_NAME', 'takalo_takalo');
-define('DB_USER', 'postgres');
-define('DB_PASS', 'postgres');
+define('DB_PATH', __DIR__ . '/../database/biblio.db');
 // define('DB_CHARSET', 'utf8');
 
 // Base URL pour les assets et les liens (ex: "" ou "/Emprunt_objet")
