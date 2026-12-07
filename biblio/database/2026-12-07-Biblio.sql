@@ -25,7 +25,10 @@ CREATE TABLE IF NOT EXISTS membre (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(50) NOT NULL,
     prenoms VARCHAR(50),
-    date_naissance DATE
+    date_naissance DATE,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    telephone VARCHAR(50) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS emprunt (
@@ -72,9 +75,10 @@ INSERT INTO livre (titre, id_auteur, id_categorie) VALUES
     ('Algorithmique et Structures', 1, 1),
     ('Physique Fondamentale', 3, 3);
 
-INSERT INTO membre (nom, prenoms, date_naissance) VALUES
-    ('Andria', 'Toky', '2003-02-14'),
-    ('Rabe', 'Mialy', '2004-09-30');
+-- Mot de passe par défaut pour les comptes de test : password123
+INSERT INTO membre (nom, prenoms, date_naissance, email, password_hash, telephone) VALUES
+    ('Andria', 'Toky', '2003-02-14', 'toky@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0345267648'),
+    ('Rabe', 'Mialy', '2004-09-30', 'mialy@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0329159051');
 
 -- Emprunt 1 : Toky emprunte 2 livres le 2026-12-01 (1 rendu le 2026-12-05, 1 encore dehors)
 INSERT INTO emprunt (date_emprunt, id_membre, nombre_livre) VALUES
@@ -97,9 +101,3 @@ INSERT INTO livre_dispo (id_livre, nombre_livre_disponible) VALUES
     (2, 2), -- 1 exemplaire sorti chez Toky
     (3, 3), -- 1 exemplaire sorti chez Mialy
     (4, 4);
-
----- MODIF
-ALTER TABLE membre ADD COLUMN telephone VARCHAR(50);
-
-UPDATE membre SET telephone = '0345267648' WHERE id = 1;
-UPDATE membre SET telephone = '0329159051' WHERE id = 2;
