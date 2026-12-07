@@ -17,6 +17,11 @@ class LivreController
 
     public function index(): void
     {
+        AuthGuard::requireLogin();
+        if (AuthGuard::hasRole('admin')) {
+            Flight::redirect(BASE_URL . '/admin/membres');
+            return;
+        }
         AuthGuard::requirePermission('livre.read');
 
         $query = Flight::request()->query;
@@ -55,6 +60,11 @@ class LivreController
 
     public function show(string $id): void
     {
+        AuthGuard::requireLogin();
+        if (AuthGuard::hasRole('admin')) {
+            Flight::redirect(BASE_URL . '/admin/membres');
+            return;
+        }
         AuthGuard::requirePermission('livre.read');
 
         if (!ctype_digit($id) || (int) $id <= 0) {

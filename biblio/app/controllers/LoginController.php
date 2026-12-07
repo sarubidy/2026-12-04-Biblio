@@ -48,6 +48,11 @@ class LoginController
             'role' => $user['role'] ?? 'membre'
         ];
 
+        if (($_SESSION['user']['role'] ?? '') === 'admin') {
+            Flight::redirect(BASE_URL . '/admin/membres');
+            return;
+        }
+
         Flight::redirect(BASE_URL . '/');
     }
 
