@@ -15,8 +15,18 @@ class VitrineController
         $this->repo = new CatalogueRepository(Flight::db());
     }
 
+    private function guardCatalogue(): void
+    {
+        AuthGuard::requireLogin();
+        if (AuthGuard::hasRole('admin')) {
+            Flight::redirect(BASE_URL . '/admin/membres');
+            exit;
+        }
+    }
+
     public function home(): void
     {
+        $this->guardCatalogue();
         Flight::render('vitrine/home', [
             'user' => AuthGuard::currentUser(),
             'stats' => $this->repo->getHomeStats(),
@@ -27,6 +37,7 @@ class VitrineController
 
     public function livres(): void
     {
+        $this->guardCatalogue();
         $q = Flight::request()->query;
         $search = trim((string) ($q['q'] ?? ''));
         $catId = ($q['categorie'] ?? '') !== '' ? (int) $q['categorie'] : null;
@@ -52,6 +63,7 @@ class VitrineController
 
     public function livreDetail(string $id): void
     {
+        $this->guardCatalogue();
         if (!ctype_digit($id) || (int) $id <= 0) {
             Flight::notFound();
             return;
@@ -71,6 +83,7 @@ class VitrineController
 
     public function categories(): void
     {
+        $this->guardCatalogue();
         Flight::render('vitrine/categories', [
             'user' => AuthGuard::currentUser(),
             'categories' => $this->repo->getCategoriesWithCount(),
@@ -79,6 +92,7 @@ class VitrineController
 
     public function auteurs(): void
     {
+        $this->guardCatalogue();
         Flight::render('vitrine/auteurs', [
             'user' => AuthGuard::currentUser(),
             'auteurs' => $this->repo->getAuteursWithCount(),

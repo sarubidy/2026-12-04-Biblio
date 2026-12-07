@@ -2,15 +2,14 @@
 
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/LoginController.php';
-
-require_once __DIR__ . '/controllers/ObjetController.php';
-require_once __DIR__ . '/controllers/LivreController.php';
 require_once __DIR__ . '/controllers/AdminMembreController.php';
 
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/AuthGuard.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
+
+use App\Services\AuthGuard;
 
 // Auth (partie binôme)
 Flight::route('GET /login', ['LoginController', 'showLogin']);
