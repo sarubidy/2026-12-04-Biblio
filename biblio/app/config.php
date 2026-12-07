@@ -1,18 +1,13 @@
 <?php
 
-// aza adino ny configuration base anareo
-
-define('DB_HOST', '127.0.0.1');
-define('DB_NAME', 'takalo_takalo');
-define('DB_USER', 'postgres');
-define('DB_PASS', 'postgres');
-// define('DB_CHARSET', 'utf8');
+// Chemin vers la base SQLite (depuis app/ -> ../database/biblio.sqlite)
+define('DB_PATH', __DIR__ . '/../database/biblio.sqlite');
 
 // Base URL pour les assets et les liens (ex: "" ou "/Emprunt_objet")
 $baseUrl = rtrim(str_replace('\\', '/', dirname(path: $_SERVER['SCRIPT_NAME'] ?? '/')), '/');
 if ($baseUrl === '/') {
-	$baseUrl = '';
-    }
+    $baseUrl = '';
+}
 define('BASE_URL', $baseUrl);
 # path: $_SERVER['SCRIPT_NAME'] ?? '/':récupère le chemin d'accès au script PHP actuel depuis la racine du document web (par exemple, /myproject/index.php)
 # dirname : extrait le répertoire le nom 
