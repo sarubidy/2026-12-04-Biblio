@@ -29,6 +29,18 @@ class AuthGuard
         return self::currentUser() !== null;
     }
 
+    public static function hasRole(array|string $roles): bool
+    {
+        $user = self::currentUser();
+        if (!$user) {
+            return false;
+        }
+
+        $current = $user['role'] ?? 'membre';
+        $roles = is_array($roles) ? $roles : [$roles];
+        return in_array($current, $roles, true);
+    }
+
     public static function can(string $permission): bool
     {
         if (self::BYPASS_AUTH) {
@@ -40,8 +52,17 @@ class AuthGuard
             return false;
         }
 
-        // À relier aux rôles/permissions définis par ta binôme
-        return true;
+        // Base simple par rôle (à étendre selon les besoins)
+        $role = $user['role'] ?? 'membre';
+        $permissions = [
+            'membre' => ['livre.read'],
+            'bibliothequaire' => ['livre.read', 'livre.manage', 'emprunt.manage'],
+            'gerant' => ['livre.read', 'livre.manage', 'emprunt.manage', 'rapport.read'],
+            'admin' => ['*'],
+        ];
+
+        $allowed = $permissions[$role] ?? [];
+        return in_array('*', $allowed, true) || in_array($permission, $allowed, true);
     }
 
     public static function requireLogin(): void
