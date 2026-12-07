@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS livre_dispo (
 
 INSERT INTO roles (nom) VALUES
     ('membre'),
-    ('bibliothequaire'),
+    ('bibliothecaire'),
     ('gerant'),
     ('admin');
 

@@ -2,86 +2,60 @@
 
 namespace App\Services;
 
+use Flight;
+
 class AuthGuard
 {
-    // Mettre à true uniquement pour les tests sans authentification
-    public const BYPASS_AUTH = false;
+    // Passer à false quand ta binôme active le filtrage par rôle
+    public const BYPASS_AUTH = true;
+
+    private const ROLE_LEVEL = [
+        'membre' => 1,
+        'bibliothequaire' => 2,
+        'gerant' => 3,
+        'admin' => 4,
+    ];
 
     public static function currentUser(): ?array
     {
-        if (self::BYPASS_AUTH) {
-            return [
-                'id' => 1,
-                'nom' => 'Mode Test',
-                'role' => 'admin',
-            ];
-        }
-
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
 
-        return $_SESSION['user'] ?? null;
-    }
-
-    public static function check(): bool
-    {
-        return self::currentUser() !== null;
-    }
-
-    public static function hasRole(array|string $roles): bool
-    {
-        $user = self::currentUser();
-        if (!$user) {
-            return false;
+        if (!empty($_SESSION['user'])) {
+            return $_SESSION['user'];
         }
 
-        $current = $user['role'] ?? 'membre';
-        $roles = is_array($roles) ? $roles : [$roles];
-        return in_array($current, $roles, true);
+        if (self::BYPASS_AUTH) {
+            return [
+                'id' => 2,
+                'nom' => 'Rabe',
+                'prenoms' => 'Mialy (Test)',
+                'email' => 'mialy@example.com',
+                'role' => 'admin',
+            ];
+        }
+
+        return null;
     }
 
-    public static function can(string $permission): bool
+    public static function requireMinRole(string $minRole): void
     {
         if (self::BYPASS_AUTH) {
-            return true;
+            return;
         }
 
         $user = self::currentUser();
         if (!$user) {
-            return false;
-        }
-
-        // Base simple par rôle (à étendre selon les besoins)
-        $role = $user['role'] ?? 'membre';
-        $permissions = [
-            'membre' => ['livre.read'],
-            'bibliothequaire' => ['livre.read', 'livre.manage', 'emprunt.manage'],
-            'gerant' => ['livre.read', 'livre.manage', 'emprunt.manage', 'rapport.read'],
-            'admin' => ['*'],
-        ];
-
-        $allowed = $permissions[$role] ?? [];
-        return in_array('*', $allowed, true) || in_array($permission, $allowed, true);
-    }
-
-    public static function requireLogin(): void
-    {
-        if (!self::check()) {
-            \Flight::redirect(BASE_URL . '/login');
-            exit;
-        }
-    }
-
-    public static function requirePermission(string $permission): void
-    {
-        if (!self::check()) {
-            \Flight::redirect(BASE_URL . '/login');
+            Flight::redirect(BASE_URL . '/login');
             exit;
         }
 
-        if (!self::can($permission)) {
-            \Flight::halt(403, 'Accès refusé.');
+        $userLevel = self::ROLE_LEVEL[$user['role'] ?? ''] ?? 0;
+        $neededLevel = self::ROLE_LEVEL[$minRole] ?? 99;
+
+        if ($userLevel < $neededLevel) {
+            Flight::halt(403, 'Accès refusé : privilèges insuffisants.');
         }
     }
 }

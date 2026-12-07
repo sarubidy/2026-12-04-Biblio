@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Repositories\CatalogueRepository;
+use App\Services\AuthGuard;
+use Flight;
+
+class VitrineController
+{
+    private CatalogueRepository $repo;
+
+    public function __construct()
+    {
+        $this->repo = new CatalogueRepository(Flight::db());
+    }
+
+    public function home(): void
+    {
+        Flight::render('vitrine/home', [
+            'user' => AuthGuard::currentUser(),
+            'stats' => $this->repo->getHomeStats(),
+            'recents' => $this->repo->getRecentLivres(4),
+            'categories' => $this->repo->getCategoriesWithCount(),
+        ]);
+    }
+
+    public function livres(): void
+    {
+        $q = Flight::request()->query;
+        $search = trim((string) ($q['q'] ?? ''));
+        $catId = ($q['categorie'] ?? '') !== '' ? (int) $q['categorie'] : null;
+        $autId = ($q['auteur'] ?? '') !== '' ? (int) $q['auteur'] : null;
+        $sort = (string) ($q['sort'] ?? 'titre');
+        $dir = (string) ($q['dir'] ?? 'ASC');
+        $page = max(1, (int) ($q['page'] ?? 1));
+
+        Flight::render('vitrine/livres', [
+            'user' => AuthGuard::currentUser(),
+            'pagination' => $this->repo->paginateLivres($search, $catId, $autId, $sort, $dir, $page, 6),
+            'categories' => $this->repo->getCategoriesWithCount(),
+            'auteurs' => $this->repo->getAuteursWithCount(),
+            'filters' => [
+                'q' => $search,
+                'categorie' => $catId,
+                'auteur' => $autId,
+                'sort' => $sort,
+                'dir' => $dir,
+            ],
+        ]);
+    }
+
+    public function livreDetail(string $id): void
+    {
+        if (!ctype_digit($id) || (int) $id <= 0) {
+            Flight::notFound();
+            return;
+        }
+
+        $livre = $this->repo->findLivreDetail((int) $id);
+        if (!$livre) {
+            Flight::notFound();
+            return;
+        }
+
+        Flight::render('vitrine/livre_detail', [
+            'user' => AuthGuard::currentUser(),
+            'livre' => $livre,
+        ]);
+    }
+
+    public function categories(): void
+    {
+        Flight::render('vitrine/categories', [
+            'user' => AuthGuard::currentUser(),
+            'categories' => $this->repo->getCategoriesWithCount(),
+        ]);
+    }
+
+    public function auteurs(): void
+    {
+        Flight::render('vitrine/auteurs', [
+            'user' => AuthGuard::currentUser(),
+            'auteurs' => $this->repo->getAuteursWithCount(),
+        ]);
+    }
+}
