@@ -1,0 +1,35 @@
+<!-- app/views/livres/show.php -->
+<p><a href="<?= $baseUrl ?>/livres">← Retour à la liste</a></p>
+
+<h1><?= htmlspecialchars($livre['titre']) ?></h1>
+<ul>
+    <li><strong>Auteur :</strong> <?= htmlspecialchars(trim($livre['auteur_nom'] . ' ' . $livre['auteur_prenoms'])) ?></li>
+    <li><strong>Catégorie :</strong> <?= htmlspecialchars($livre['categorie']) ?></li>
+    <li><strong>Exemplaires disponibles :</strong> <?= (int) $livre['disponible'] ?></li>
+</ul>
+
+<h2>Historique des emprunts</h2>
+<?php if (empty($livre['emprunts'])): ?>
+    <p>Aucun emprunt enregistré pour ce livre.</p>
+<?php else: ?>
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>Membre</th>
+                <th>Date d'emprunt</th>
+                <th>Date de retour</th>
+                <th>Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($livre['emprunts'] as $emp): ?>
+                <tr>
+                    <td><?= htmlspecialchars(trim($emp['membre_nom'] . ' ' . $emp['membre_prenoms'])) ?></td>
+                    <td><?= htmlspecialchars($emp['date_emprunt']) ?></td>
+                    <td><?= htmlspecialchars($emp['date_retour'] ?? '—') ?></td>
+                    <td><?= $emp['date_retour'] ? 'Rendu' : 'En cours' ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
