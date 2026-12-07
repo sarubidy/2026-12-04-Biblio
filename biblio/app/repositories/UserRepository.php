@@ -33,5 +33,17 @@ class UserRepository {
     $user = $st->fetch(PDO::FETCH_ASSOC);
     return $user ?: null;
   }
+
+  public function findByEmailAndTelephone($email, $telephone) {
+    $st = $this->pdo->prepare("SELECT * FROM membre WHERE email = ? AND telephone = ? LIMIT 1");
+    $st->execute([(string)$email, (string)$telephone]);
+    $user = $st->fetch(PDO::FETCH_ASSOC);
+    return $user ?: null;
+  }
+
+  public function updatePassword($id, $hash) {
+    $st = $this->pdo->prepare("UPDATE membre SET password_hash = ? WHERE id = ?");
+    return $st->execute([(string)$hash, (int)$id]);
+  }
 }
 

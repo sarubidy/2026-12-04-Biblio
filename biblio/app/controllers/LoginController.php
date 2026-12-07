@@ -43,11 +43,12 @@ class LoginController
         $_SESSION['user'] = [
             'id' => $user['id'],
             'nom' => $user['nom'],
-            'prenoms' => $user['prenoms'],
-            'email' => $user['email']
+            'prenoms' => $user['prenoms'] ?? ($user['prenom'] ?? ''),
+            'email' => $user['email'],
+            'role' => $user['role'] ?? 'membre'
         ];
 
-        Flight::redirect(BASE_URL . '/home');
+        Flight::redirect(BASE_URL . '/');
     }
 
     public static function logout()

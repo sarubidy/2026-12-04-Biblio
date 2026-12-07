@@ -1,16 +1,36 @@
 <?php
 
-
-require_once __DIR__ . '/services/AuthGuard.php';
-require_once __DIR__ . '/repositories/LivreRepository.php';
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/LoginController.php';
+require_once __DIR__ . '/controllers/ObjetController.php';
 require_once __DIR__ . '/controllers/LivreController.php';
+require_once __DIR__ . '/services/Validator.php';
+require_once __DIR__ . '/services/UserService.php';
+require_once __DIR__ . '/services/ObjetService.php';
+require_once __DIR__ . '/services/AuthGuard.php';
+require_once __DIR__ . '/repositories/UserRepository.php';
+require_once __DIR__ . '/repositories/ObjetRepository.php';
+require_once __DIR__ . '/repositories/LivreRepository.php';
 
 use App\Controllers\LivreController;
 use App\Services\AuthGuard;
 
+// Livres (dev)
 Flight::route('GET /', [LivreController::class, 'index']);
 Flight::route('GET /livres', [LivreController::class, 'index']);
 Flight::route('GET /livres/@id', [LivreController::class, 'show']);
+
+// Auth
+Flight::route('GET /login', ['LoginController', 'showLogin']);
+Flight::route('POST /login', ['LoginController', 'verifyLogin']);
+Flight::route('GET /logout', ['LoginController', 'logout']);
+
+Flight::route('GET /register', ['AuthController', 'showRegister']);
+Flight::route('POST /register', ['AuthController', 'postRegister']);
+Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);
+
+Flight::route('GET /forgot-password', ['AuthController', 'showForgotPassword']);
+Flight::route('POST /forgot-password', ['AuthController', 'postForgotPassword']);
 
 // Gestion propre des routes inexistantes (404)
 Flight::map('notFound', function () {
@@ -21,28 +41,3 @@ Flight::map('notFound', function () {
         'user' => $user,
     ]);
 });
-
-// Accueil
-Flight::route('GET /', ['LoginController', 'showLogin']);
-
-Flight::route('GET /home', function () {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
-    if (empty($_SESSION['user'])) {
-        Flight::redirect(BASE_URL . '/');
-        return;
-    }
-    Flight::render('home', ['user' => $_SESSION['user']]);
-});
-
-// Login
-Flight::route('GET /login', ['LoginController', 'showLogin']);
-Flight::route('POST /login', ['LoginController', 'verifyLogin']);
-Flight::route('GET /logout', ['LoginController', 'logout']);
-
-// Inscription
-Flight::route('GET /register', ['AuthController', 'showRegister']);
-Flight::route('POST /register', ['AuthController', 'postRegister']);        // <- corrigé
-Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);
->>>>>>> gaelle

@@ -46,6 +46,10 @@ $email = $email ?? '';
                                placeholder="••••••••" required>
                     </div>
 
+                    <div class="mb-3 text-end">
+                        <a href="<?= BASE_URL ?>/forgot-password" style="font-size: 0.9rem;">Mot de passe oublié ?</a>
+                    </div>
+
                     <button type="submit" class="btn-login-submit">
                         Se connecter
                     </button>

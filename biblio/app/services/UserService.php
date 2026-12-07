@@ -29,5 +29,15 @@ class UserService {
 
     return $user;
   }
+
+  public function resetPassword($email, $telephone, $newPassword) {
+    $user = $this->repo->findByEmailAndTelephone((string)$email, (string)$telephone);
+    if (!$user) {
+      return false;
+    }
+
+    $hash = password_hash((string)$newPassword, PASSWORD_DEFAULT);
+    return $this->repo->updatePassword((int)$user['id'], $hash);
+  }
 }
 

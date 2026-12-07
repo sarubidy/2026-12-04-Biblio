@@ -8,7 +8,8 @@
     <nav>
         <a href="<?= $baseUrl ?>/livres">Catalogue (Livres)</a>
         <?php if (!empty($user)): ?>
-            <span> | Connecté : <?= htmlspecialchars($user['nom']) ?> (<?= htmlspecialchars($user['role']) ?>)</span>
+            <span> | Connecté : <?= htmlspecialchars($user['nom'] ?? '') ?> (<?= htmlspecialchars($user['role'] ?? 'membre') ?>)</span>
+            <a href="<?= $baseUrl ?>/logout" style="margin-left:10px;">Déconnexion</a>
         <?php endif; ?>
     </nav>
     <hr>
