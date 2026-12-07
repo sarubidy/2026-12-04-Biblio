@@ -12,30 +12,43 @@ class UserRepository {
     return (bool)$st->fetchColumn();
   }
 
-  public function create($nom, $prenom, $email, $hash, $telephone) {
+  public function create($nom, $prenom, $email, $hash, $telephone, $roleId = 1) {
     $st = $this->pdo->prepare("
-      INSERT INTO membre (nom, prenoms, email, password_hash, telephone)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT INTO membre (nom, prenoms, email, password_hash, telephone, role_id)
+      VALUES (?, ?, ?, ?, ?, ?)
     ");
     $st->execute([
       (string)$nom,
       (string)$prenom,
       (string)$email,
       (string)$hash,
-      (string)$telephone
+      (string)$telephone,
+      (int)$roleId
     ]);
     return $this->pdo->lastInsertId();
   }
 
   public function findByEmail($email) {
-    $st = $this->pdo->prepare("SELECT * FROM membre WHERE email = ? LIMIT 1");
+    $st = $this->pdo->prepare("
+      SELECT m.*, r.nom AS role
+      FROM membre m
+      LEFT JOIN roles r ON r.id = m.role_id
+      WHERE m.email = ?
+      LIMIT 1
+    ");
     $st->execute([(string)$email]);
     $user = $st->fetch(PDO::FETCH_ASSOC);
     return $user ?: null;
   }
 
   public function findByEmailAndTelephone($email, $telephone) {
-    $st = $this->pdo->prepare("SELECT * FROM membre WHERE email = ? AND telephone = ? LIMIT 1");
+    $st = $this->pdo->prepare("
+      SELECT m.*, r.nom AS role
+      FROM membre m
+      LEFT JOIN roles r ON r.id = m.role_id
+      WHERE m.email = ? AND m.telephone = ?
+      LIMIT 1
+    ");
     $st->execute([(string)$email, (string)$telephone]);
     $user = $st->fetch(PDO::FETCH_ASSOC);
     return $user ?: null;

@@ -1,5 +1,10 @@
 PRAGMA foreign_keys = ON;
 
+CREATE TABLE IF NOT EXISTS roles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom VARCHAR(50) NOT NULL UNIQUE
+);
+
 CREATE TABLE IF NOT EXISTS auteur (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(50) NOT NULL,
@@ -28,7 +33,9 @@ CREATE TABLE IF NOT EXISTS membre (
     date_naissance DATE,
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    telephone VARCHAR(50) NOT NULL
+    telephone VARCHAR(50) NOT NULL,
+    role_id INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (role_id) REFERENCES roles(id)
 );
 
 CREATE TABLE IF NOT EXISTS emprunt (
@@ -59,6 +66,12 @@ CREATE TABLE IF NOT EXISTS livre_dispo (
 -- JEUX DE DONNÉES (INSERTS)
 -- ==========================================
 
+INSERT INTO roles (nom) VALUES
+    ('membre'),
+    ('bibliothequaire'),
+    ('gerant'),
+    ('admin');
+
 INSERT INTO auteur (nom, prenoms, date_naissance) VALUES
     ('Randria', 'Hery', '1985-04-12'),
     ('Rakoto', 'Soa', '1990-11-23'),
@@ -76,9 +89,11 @@ INSERT INTO livre (titre, id_auteur, id_categorie) VALUES
     ('Physique Fondamentale', 3, 3);
 
 -- Mot de passe par défaut pour les comptes de test : password123
-INSERT INTO membre (nom, prenoms, date_naissance, email, password_hash, telephone) VALUES
-    ('Andria', 'Toky', '2003-02-14', 'toky@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0345267648'),
-    ('Rabe', 'Mialy', '2004-09-30', 'mialy@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0329159051');
+INSERT INTO membre (nom, prenoms, date_naissance, email, password_hash, telephone, role_id) VALUES
+    ('Andria', 'Toky', '2003-02-14', 'toky@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0345267648', 1),
+    ('Rabe', 'Mialy', '2004-09-30', 'mialy@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0329159051', 4),
+    ('Rakoto', 'Nivo', '1998-06-10', 'nivo@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0341111111', 2),
+    ('Rasoa', 'Lina', '1995-01-25', 'lina@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0342222222', 3);
 
 -- Emprunt 1 : Toky emprunte 2 livres le 2026-12-01 (1 rendu le 2026-12-05, 1 encore dehors)
 INSERT INTO emprunt (date_emprunt, id_membre, nombre_livre) VALUES
