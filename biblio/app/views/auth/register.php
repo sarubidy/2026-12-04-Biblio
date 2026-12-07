@@ -14,7 +14,7 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscription — ÉchangeTroc</title>
+    <title>Inscription — Papeterie</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
     <link rel="icon" href="<?= BASE_URL ?>/assets/images/i7.png" type="image/png">
@@ -25,9 +25,9 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
         <div class="register-card">
             <!-- Header avec logo -->
             <div class="login-header">
-                    <img src="<?= BASE_URL ?>/assets/images/i7.png">
+                    <img src="<?= BASE_URL ?>/assets/images/i7.png" alt="Logo Papeterie">
                 <h3>Créer un compte</h3>
-                <p>Bibliotheque</p>
+                <p>Papeterie</p>
             </div>
 
             <!-- Formulaire -->

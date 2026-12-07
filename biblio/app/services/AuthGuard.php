@@ -10,10 +10,10 @@ class AuthGuard
     public const BYPASS_AUTH = false;
 
     private const ROLE_LEVEL = [
-        'membre' => 1,
-        'bibliothequaire' => 2,
-        'gerant' => 3,
-        'admin' => 4,
+        'visiteur' => 0,
+        'utilisateur' => 1,
+        'gestionnaire' => 2,
+        'administrateur' => 3,
     ];
 
     public static function currentUser(): ?array
@@ -32,7 +32,7 @@ class AuthGuard
                 'nom' => 'Rabe',
                 'prenoms' => 'Mialy (Test)',
                 'email' => 'mialy@example.com',
-                'role' => 'admin',
+                'role' => 'administrateur',
             ];
         }
 
@@ -51,7 +51,7 @@ class AuthGuard
             return false;
         }
 
-        $current = $user['role'] ?? 'membre';
+        $current = $user['role'] ?? 'utilisateur';
         $roles = is_array($roles) ? $roles : [$roles];
         return in_array($current, $roles, true);
     }
@@ -67,12 +67,11 @@ class AuthGuard
             return false;
         }
 
-        $role = $user['role'] ?? 'membre';
+        $role = $user['role'] ?? 'utilisateur';
         $permissions = [
-            'membre' => ['livre.read'],
-            'bibliothequaire' => ['livre.read', 'livre.manage', 'emprunt.manage'],
-            'gerant' => ['livre.read', 'livre.manage', 'emprunt.manage', 'rapport.read'],
-            'admin' => ['*'],
+            'utilisateur' => ['catalogue.read', 'commande.create'],
+            'gestionnaire' => ['catalogue.read', 'commande.create', 'commande.manage', 'produit.manage', 'rapport.read'],
+            'administrateur' => ['*'],
         ];
 
         $allowed = $permissions[$role] ?? [];

@@ -67,10 +67,9 @@ CREATE TABLE IF NOT EXISTS livre_dispo (
 -- ==========================================
 
 INSERT INTO roles (nom) VALUES
-    ('membre'),
-    ('bibliothecaire'),
-    ('gerant'),
-    ('admin');
+    ('utilisateur'),
+    ('gestionnaire'),
+    ('administrateur');
 
 INSERT INTO auteur (nom, prenoms, date_naissance) VALUES
     ('Randria', 'Hery', '1985-04-12'),
@@ -89,11 +88,12 @@ INSERT INTO livre (titre, id_auteur, id_categorie) VALUES
     ('Physique Fondamentale', 3, 3);
 
 -- Mot de passe par défaut pour les comptes de test : password123
+-- Rôles du projet : Visiteur (non connecté), Utilisateur, Gestionnaire, Administrateur
 INSERT INTO membre (nom, prenoms, date_naissance, email, password_hash, telephone, role_id) VALUES
     ('Andria', 'Toky', '2003-02-14', 'toky@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0345267648', 1),
-    ('Rabe', 'Mialy', '2004-09-30', 'mialy@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0329159051', 4),
-    ('Rakoto', 'Nivo', '1998-06-10', 'nivo@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0341111111', 2),
-    ('Rasoa', 'Lina', '1995-01-25', 'lina@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0342222222', 3);
+    ('Rabe', 'Mialy', '2004-09-30', 'mialy@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0329159051', 3),
+    ('Rakoto', 'Nivo', '1998-06-10', 'nivo@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0341111111', 1),
+    ('Rasoa', 'Lina', '1995-01-25', 'lina@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0342222222', 2);
 
 -- Emprunt 1 : Toky emprunte 2 livres le 2026-12-01 (1 rendu le 2026-12-05, 1 encore dehors)
 INSERT INTO emprunt (date_emprunt, id_membre, nombre_livre) VALUES

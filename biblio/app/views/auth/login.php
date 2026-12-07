@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion </title>
+    <title>Connexion — Papeterie</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
     <link rel="icon" href="<?= BASE_URL ?>/assets/images/i7.png" type="image/png">
@@ -19,10 +19,10 @@ $email = $email ?? '';
             <!-- Header avec logo -->
             <div class="login-header">
                 <a href="<?= BASE_URL ?>/">
-                    <img src="<?= BASE_URL ?>/assets/images/i7.png" alt="Logo ÉchangeTroc">
+                    <img src="<?= BASE_URL ?>/assets/images/i7.png" alt="Logo Papeterie">
                 </a>
                 <h3>Bienvenue !</h3>
-                <p>Bibliotheque</p>
+                <p>Papeterie</p>
             </div>
 
             <!-- Formulaire -->

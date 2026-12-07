@@ -51,7 +51,7 @@ function aerr($errors, $k){ return !empty($errors[$k]) ? '<div class="text-dange
     <div class="card card-soft">
         <div class="card-body p-4 p-md-5">
             <div class="section-note mb-4">
-                Rôles disponibles : <strong>membre</strong>, <strong>bibliothequaire</strong>, <strong>gerant</strong>, <strong>admin</strong>.
+                Rôles disponibles : <strong>utilisateur</strong>, <strong>gestionnaire</strong>, <strong>administrateur</strong> (le visiteur est un utilisateur non connecté).
             </div>
 
             <form method="post" action="<?= $action ?>" novalidate>

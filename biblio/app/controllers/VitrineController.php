@@ -17,8 +17,9 @@ class VitrineController
 
     private function guardCatalogue(): void
     {
-        AuthGuard::requireLogin();
-        if (AuthGuard::hasRole('admin')) {
+        // Visiteur = non connecté (accès autorisé à la vitrine)
+        // Administrateur = redirigé vers son espace
+        if (AuthGuard::hasRole('administrateur')) {
             Flight::redirect(BASE_URL . '/admin/membres');
             exit;
         }
