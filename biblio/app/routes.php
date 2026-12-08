@@ -38,6 +38,7 @@ Flight::route('GET /gestionnaire/rapport', ['GestionnaireController', 'rapport']
 Flight::route('GET /admin/membres', ['AdminMembreController', 'index']);
 Flight::route('GET /admin/membres/create', ['AdminMembreController', 'create']);
 Flight::route('POST /admin/membres/create', ['AdminMembreController', 'store']);
+Flight::route('GET /admin/membres/@id:[0-9]+', ['AdminMembreController', 'show']);
 Flight::route('GET /admin/membres/@id:[0-9]+/edit', ['AdminMembreController', 'edit']);
 Flight::route('POST /admin/membres/@id:[0-9]+/edit', ['AdminMembreController', 'update']);
 Flight::route('POST /admin/membres/@id:[0-9]+/delete', ['AdminMembreController', 'delete']);

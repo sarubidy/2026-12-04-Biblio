@@ -85,6 +85,22 @@ class AdminMembreController
         Flight::redirect(BASE_URL . '/admin/membres?success=created');
     }
 
+    public static function show($id)
+    {
+        self::ensureAdmin();
+        $repo = self::repo();
+        $membre = $repo->findById((int)$id);
+        if (!$membre) {
+            Flight::notFound();
+            return;
+        }
+
+        Flight::render('admin/membres/show', [
+            'membre' => $membre,
+            'user' => AuthGuard::currentUser()
+        ]);
+    }
+
     public static function edit($id)
     {
         self::ensureAdmin();

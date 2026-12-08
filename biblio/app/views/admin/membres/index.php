@@ -100,6 +100,7 @@ function roleBadgeClass($role) {
                         <td><span class="role-badge <?= roleBadgeClass($roleName) ?>"><?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?></span></td>
                         <td>
                             <div class="actions">
+                                <a class="btn btn-sm btn-outline-secondary btn-soft" href="<?= BASE_URL ?>/admin/membres/<?= (int)$m['id'] ?>">Voir</a>
                                 <a class="btn btn-sm btn-outline-primary btn-soft" href="<?= BASE_URL ?>/admin/membres/<?= (int)$m['id'] ?>/edit">Modifier</a>
                                 <form method="post" action="<?= BASE_URL ?>/admin/membres/<?= (int)$m['id'] ?>/delete" onsubmit="return confirm('Supprimer ce membre ?');" class="m-0">
                                     <button type="submit" class="btn btn-sm btn-outline-danger btn-soft">Supprimer</button>
