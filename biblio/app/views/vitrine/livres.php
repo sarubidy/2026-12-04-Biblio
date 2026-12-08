@@ -40,7 +40,33 @@
 
     <div id="results">
     <?php if (empty($pagination['items'])): ?>
-        <div class="alert alert-warning">Aucun produit ne correspond à votre recherche.</div>
+        <?php
+        // Critères actifs, affichés dans le message pour expliquer l'absence de résultat
+        $actifs = [];
+        if ($filters['q'] !== '') {
+            $actifs[] = 'recherche « ' . htmlspecialchars($filters['q']) . ' »';
+        }
+        foreach ($categories as $c) {
+            if ((int) $filters['categorie'] === (int) $c['id']) {
+                $actifs[] = 'catégorie « ' . htmlspecialchars($c['libelle']) . ' »';
+            }
+        }
+        foreach ($auteurs as $a) {
+            if ((int) $filters['auteur'] === (int) $a['id']) {
+                $actifs[] = 'marque « ' . htmlspecialchars(trim($a['nom'] . ' ' . $a['prenoms'])) . ' »';
+            }
+        }
+        ?>
+        <div class="alert alert-warning text-center py-4" role="status">
+            <h5 class="alert-heading mb-2">Aucun produit trouvé</h5>
+            <?php if ($actifs): ?>
+                <p class="mb-2">Aucun produit ne correspond à : <?= implode(', ', $actifs) ?>.</p>
+                <p class="small mb-3">Vérifiez l'orthographe, essayez des mots plus courts ou retirez un filtre.</p>
+                <a class="btn btn-outline-secondary btn-sm" href="<?= BASE_URL ?>/produits">Réinitialiser les filtres</a>
+            <?php else: ?>
+                <p class="mb-0">Le catalogue est vide pour le moment.</p>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="table-responsive bg-white rounded shadow-sm">
             <table class="table table-hover mb-0">
