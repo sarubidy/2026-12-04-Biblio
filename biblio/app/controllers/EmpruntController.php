@@ -34,6 +34,23 @@ class EmpruntController
         ]);
     }
 
+    public function show(string $id): void
+    {
+        AuthGuard::requireMinRole('utilisateur');
+        $commande = $this->empruntRepo->findByIdWithLignes((int)$id);
+        if (!$commande) {
+            Flight::notFound();
+            return;
+        }
+
+        Flight::render('bibliothecaire/commande_show', [
+            'user' => AuthGuard::currentUser(),
+            'commande' => $commande,
+            'flash' => Flight::request()->query['msg'] ?? '',
+            'error' => Flight::request()->query['err'] ?? '',
+        ]);
+    }
+
     public function createForm(): void
     {
         AuthGuard::requireMinRole('utilisateur');
@@ -52,7 +69,8 @@ class EmpruntController
 
         $req = Flight::request()->data;
         $membreId = (int) ($req['id_membre'] ?? 0);
-        $livreIds = is_array($req['livres'] ?? null) ? $req['livres'] : [];
+        $livreIds = $req['produits'] ?? $req['livres'] ?? [];
+        $livreIds = is_array($livreIds) ? $livreIds : [];
 
         try {
             if ($membreId <= 0) {
@@ -69,11 +87,22 @@ class EmpruntController
     {
         AuthGuard::requireMinRole('utilisateur');
 
+        $redirect = BASE_URL . '/commandes';
+        $ref = $_SERVER['HTTP_REFERER'] ?? '';
+        if (is_string($ref) && $ref !== '') {
+            $refPath = parse_url($ref, PHP_URL_PATH) ?: '';
+            if (preg_match('#/(commandes|emprunts)/\d+$#', $refPath)) {
+                $redirect = $refPath;
+            }
+        }
+
         try {
             $this->empruntRepo->validerRetour((int) $id);
-            Flight::redirect(BASE_URL . '/commandes?msg=' . urlencode('Retour / clôture enregistré(e).'));
+            $sep = str_contains($redirect, '?') ? '&' : '?';
+            Flight::redirect($redirect . $sep . 'msg=' . urlencode('Retour / clôture enregistré(e).'));
         } catch (\Throwable $e) {
-            Flight::redirect(BASE_URL . '/commandes?err=' . urlencode($e->getMessage()));
+            $sep = str_contains($redirect, '?') ? '&' : '?';
+            Flight::redirect($redirect . $sep . 'err=' . urlencode($e->getMessage()));
         }
     }
 }

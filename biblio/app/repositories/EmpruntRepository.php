@@ -92,6 +92,47 @@ class EmpruntRepository
         }
     }
 
+    public function findByIdWithLignes(int $id): ?array
+    {
+        $stmt = $this->db->prepare("
+            SELECT
+                c.id AS emprunt_id,
+                c.date_commande AS date_emprunt,
+                c.nombre_produits AS nombre_livre,
+                c.id_membre,
+                m.nom AS membre_nom,
+                m.prenoms AS membre_prenoms,
+                m.email AS membre_email,
+                m.telephone AS membre_tel
+            FROM commande c
+            INNER JOIN membre m ON m.id = c.id_membre
+            WHERE c.id = :id
+            LIMIT 1
+        ");
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        if (!$row) return null;
+
+        $lignesStmt = $this->db->prepare("
+            SELECT cl.id AS fille_id, cl.id_produit AS livre_id, p.nom AS titre, cl.date_retour
+            FROM commande_ligne cl
+            INNER JOIN produit p ON p.id = cl.id_produit
+            WHERE cl.id_commande = :id
+            ORDER BY cl.id ASC
+        ");
+        $lignesStmt->execute([':id' => $id]);
+
+        return [
+            'id' => (int)$row['emprunt_id'],
+            'date_emprunt' => $row['date_emprunt'],
+            'nombre_livre' => (int)$row['nombre_livre'],
+            'membre' => trim($row['membre_nom'] . ' ' . $row['membre_prenoms']),
+            'email' => $row['membre_email'],
+            'telephone' => $row['membre_tel'],
+            'lignes' => $lignesStmt->fetchAll(),
+        ];
+    }
+
     public function validerRetour(int $filleId): void
     {
         $this->db->beginTransaction();
