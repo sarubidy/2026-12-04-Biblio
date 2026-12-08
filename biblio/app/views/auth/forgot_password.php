@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Réinitialisation du mot de passe</title>
+    <title>Réinitialisation du mot de passe — Papeterie</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
     <link rel="icon" href="<?= BASE_URL ?>/assets/images/i7.png" type="image/png">
@@ -32,7 +32,7 @@ function fp_old($values, $key) {
                 <img src="<?= BASE_URL ?>/assets/images/i7.png" alt="Logo">
             </a>
             <h3>Mot de passe oublié</h3>
-            <p>Réinitialisez votre mot de passe</p>
+            <p>Réinitialisez votre mot de passe Papeterie</p>
         </div>
 
         <div class="login-body">

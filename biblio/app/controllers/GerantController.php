@@ -21,7 +21,7 @@ class GerantController
 
     public function livres(): void
     {
-        AuthGuard::requireMinRole('gerant');
+        AuthGuard::requireMinRole('gestionnaire');
 
         Flight::render('gerant/livres', [
             'user' => AuthGuard::currentUser(),
@@ -35,7 +35,7 @@ class GerantController
 
     public function storeLivre(): void
     {
-        AuthGuard::requireMinRole('gerant');
+        AuthGuard::requireMinRole('gestionnaire');
         $d = Flight::request()->data;
 
         try {
@@ -52,7 +52,7 @@ class GerantController
 
     public function updateLivre(string $id): void
     {
-        AuthGuard::requireMinRole('gerant');
+        AuthGuard::requireMinRole('gestionnaire');
         $d = Flight::request()->data;
 
         try {
@@ -65,14 +65,14 @@ class GerantController
 
     public function deleteLivre(string $id): void
     {
-        AuthGuard::requireMinRole('gerant');
+        AuthGuard::requireMinRole('gestionnaire');
         $this->repo->deleteLivre((int) $id);
         Flight::redirect(BASE_URL . '/gerant/livres?msg=' . urlencode('Livre supprimé.'));
     }
 
     public function membres(): void
     {
-        AuthGuard::requireMinRole('gerant');
+        AuthGuard::requireMinRole('gestionnaire');
 
         Flight::render('gerant/membres', [
             'user' => AuthGuard::currentUser(),

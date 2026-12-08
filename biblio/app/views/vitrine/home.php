@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Accueil — Bibliothèque</title>
+    <title>Accueil — Papeterie</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
 </head>
 <body class="bg-light">
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
 <div class="container pb-5">
     <div class="p-4 mb-4 bg-white rounded shadow-sm">
-        <h1>Bienvenue à la Bibliothèque</h1>
+        <h1>Bienvenue à la Papeterie</h1>
         <p class="text-muted">Consultez notre catalogue, les auteurs et la disponibilité des ouvrages en temps réel.</p>
         <a href="<?= BASE_URL ?>/livres" class="btn btn-primary">Explorer le catalogue</a>
     </div>

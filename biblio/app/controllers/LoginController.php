@@ -45,15 +45,11 @@ class LoginController
             'nom' => $user['nom'],
             'prenoms' => $user['prenoms'] ?? ($user['prenom'] ?? ''),
             'email' => $user['email'],
-            'role' => $user['role'] ?? 'membre'
+            'role' => $user['role'] ?? 'utilisateur'
         ];
 
-        if (($_SESSION['user']['role'] ?? '') === 'admin') {
-            Flight::redirect(BASE_URL . '/admin/membres');
-            return;
-        }
-
-        Flight::redirect(BASE_URL . '/');
+        // Redirection vers l'espace dédié au rôle
+        Flight::redirect(BASE_URL . '/espace');
     }
 
     public static function logout()

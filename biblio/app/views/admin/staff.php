@@ -2,18 +2,18 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Admin — Gérants & Bibliothécaires</title>
+    <title>Admin — Gestion des comptes</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
 </head>
 <body class="bg-light">
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
 <div class="container pb-5">
-    <h2 class="mb-3">Gestion des Gérants, Bibliothécaires & Rôles utilisateurs</h2>
+    <h2 class="mb-3">Gestion des comptes et des rôles</h2>
     <?php if (!empty($flash)): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
     <?php if (!empty($error)): ?><div class="alert alert-danger"><?= htmlspecialchars($error) ?></div><?php endif; ?>
 
     <form method="POST" action="<?= BASE_URL ?>/admin/staff" class="card p-3 mb-4">
-        <h5>Créer un compte (Gérant / Bibliothécaire / Admin)</h5>
+        <h5>Créer un compte (Utilisateur / Gestionnaire / Administrateur)</h5>
         <div class="row g-2">
             <div class="col-md-2"><input type="text" name="nom" class="form-control" placeholder="Nom" required></div>
             <div class="col-md-2"><input type="text" name="prenoms" class="form-control" placeholder="Prénoms" required></div>

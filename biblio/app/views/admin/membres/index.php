@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Gestion des membres</title>
+    <title>Admin - Gestion des membres - Papeterie</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
     <style>
         body { background: #f5f7fb; color: #1f2937; }
@@ -15,10 +15,10 @@
         .table thead th { background: #f8fafc; color: #374151; font-weight: 600; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
         .table td { vertical-align: middle; }
         .role-badge { display: inline-block; padding: 6px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: #eef2ff; color: #4338ca; }
-        .role-admin { background: #fee2e2; color: #b91c1c; }
-        .role-gerant { background: #fef3c7; color: #b45309; }
-        .role-bibliothequaire { background: #dbeafe; color: #1d4ed8; }
-        .role-membre { background: #dcfce7; color: #15803d; }
+        .role-administrateur { background: #fee2e2; color: #b91c1c; }
+        .role-gestionnaire { background: #fef3c7; color: #b45309; }
+        .role-utilisateur { background: #dcfce7; color: #15803d; }
+        .role-visiteur { background: #e5e7eb; color: #374151; }
         .btn-soft { border-radius: 10px; }
         .actions { display: flex; gap: 8px; flex-wrap: wrap; }
         @media (max-width: 768px) {
@@ -31,10 +31,10 @@
 <?php
 function roleBadgeClass($role) {
     $role = strtolower((string)$role);
-    if ($role === 'admin') return 'role-admin';
-    if ($role === 'gerant') return 'role-gerant';
-    if ($role === 'bibliothequaire') return 'role-bibliothequaire';
-    return 'role-membre';
+    if ($role === 'administrateur') return 'role-administrateur';
+    if ($role === 'gestionnaire') return 'role-gestionnaire';
+    if ($role === 'utilisateur') return 'role-utilisateur';
+    return 'role-visiteur';
 }
 ?>
 <div class="admin-shell">
@@ -42,8 +42,8 @@ function roleBadgeClass($role) {
         <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
             <div>
                 <p class="text-uppercase text-muted small mb-2 fw-semibold">Administration</p>
-                <h1 class="admin-title">Gestion des membres</h1>
-                <p class="admin-sub">Gérez les comptes et assignez les rôles : membre, bibliothécaire, gérant, admin.</p>
+                <h1 class="admin-title">Gestion des membres - Papeterie</h1>
+                <p class="admin-sub">Gérez les comptes et assignez les rôles : Visiteur, Utilisateur, Gestionnaire, Administrateur.</p>
             </div>
             <div class="d-flex gap-2 flex-wrap">
                 <a class="btn btn-primary btn-soft" href="<?= BASE_URL ?>/admin/membres/create">+ Nouveau membre</a>

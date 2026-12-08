@@ -7,7 +7,7 @@ class AdminMembreController
     private static function ensureAdmin(): void
     {
         AuthGuard::requireLogin();
-        if (!AuthGuard::hasRole('admin')) {
+        if (!AuthGuard::hasRole('administrateur')) {
             Flight::halt(403, 'Accès refusé. Réservé à l\'administrateur.');
         }
     }

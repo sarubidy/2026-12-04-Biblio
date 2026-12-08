@@ -3,6 +3,8 @@
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/LoginController.php';
 require_once __DIR__ . '/controllers/AdminMembreController.php';
+require_once __DIR__ . '/controllers/EspaceController.php';
+require_once __DIR__ . '/controllers/GestionnaireController.php';
 
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
@@ -22,6 +24,14 @@ Flight::route('POST /api/validate/register', ['AuthController', 'validateRegiste
 
 Flight::route('GET /forgot-password', ['AuthController', 'showForgotPassword']);
 Flight::route('POST /forgot-password', ['AuthController', 'postForgotPassword']);
+
+// Espace utilisateur connecté (tous rôles)
+Flight::route('GET /espace', ['EspaceController', 'index']);
+Flight::route('GET /profil', ['EspaceController', 'profil']);
+Flight::route('POST /profil', ['EspaceController', 'updateProfil']);
+
+// Espace gestionnaire
+Flight::route('GET /gestionnaire/rapport', ['GestionnaireController', 'rapport']);
 
 
 // Admin - gestion des membres / rôles

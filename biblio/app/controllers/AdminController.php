@@ -17,7 +17,7 @@ class AdminController
 
     public function dashboard(): void
     {
-        AuthGuard::requireMinRole('admin');
+        AuthGuard::requireMinRole('administrateur');
 
         Flight::render('admin/dashboard', [
             'user' => AuthGuard::currentUser(),
@@ -27,7 +27,7 @@ class AdminController
 
     public function roles(): void
     {
-        AuthGuard::requireMinRole('admin');
+        AuthGuard::requireMinRole('administrateur');
 
         Flight::render('admin/roles', [
             'user' => AuthGuard::currentUser(),
@@ -39,7 +39,7 @@ class AdminController
 
     public function storeRole(): void
     {
-        AuthGuard::requireMinRole('admin');
+        AuthGuard::requireMinRole('administrateur');
         $nom = trim((string) (Flight::request()->data['nom'] ?? ''));
 
         try {
@@ -55,7 +55,7 @@ class AdminController
 
     public function updateRole(string $id): void
     {
-        AuthGuard::requireMinRole('admin');
+        AuthGuard::requireMinRole('administrateur');
         $nom = trim((string) (Flight::request()->data['nom'] ?? ''));
 
         try {
@@ -71,7 +71,7 @@ class AdminController
 
     public function deleteRole(string $id): void
     {
-        AuthGuard::requireMinRole('admin');
+        AuthGuard::requireMinRole('administrateur');
 
         try {
             $this->repo->deleteRole((int) $id);
@@ -83,7 +83,7 @@ class AdminController
 
     public function staff(): void
     {
-        AuthGuard::requireMinRole('admin');
+        AuthGuard::requireMinRole('administrateur');
 
         Flight::render('admin/staff', [
             'user' => AuthGuard::currentUser(),
@@ -96,7 +96,7 @@ class AdminController
 
     public function storeStaff(): void
     {
-        AuthGuard::requireMinRole('admin');
+        AuthGuard::requireMinRole('administrateur');
         $d = Flight::request()->data;
 
         try {
@@ -116,7 +116,7 @@ class AdminController
 
     public function changeRole(string $id): void
     {
-        AuthGuard::requireMinRole('admin');
+        AuthGuard::requireMinRole('administrateur');
         $roleId = (int) (Flight::request()->data['role_id'] ?? 1);
         $this->repo->updateUserRole((int) $id, $roleId);
         Flight::redirect(BASE_URL . '/admin/staff?msg=' . urlencode('Rôle mis à jour.'));

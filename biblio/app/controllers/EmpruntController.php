@@ -24,7 +24,7 @@ class EmpruntController
 
     public function index(): void
     {
-        AuthGuard::requireMinRole('bibliothequaire');
+        AuthGuard::requireMinRole('utilisateur');
 
         Flight::render('bibliothecaire/emprunts', [
             'user' => AuthGuard::currentUser(),
@@ -36,7 +36,7 @@ class EmpruntController
 
     public function createForm(): void
     {
-        AuthGuard::requireMinRole('bibliothequaire');
+        AuthGuard::requireMinRole('utilisateur');
 
         Flight::render('bibliothecaire/emprunt_create', [
             'user' => AuthGuard::currentUser(),
@@ -48,7 +48,7 @@ class EmpruntController
 
     public function store(): void
     {
-        AuthGuard::requireMinRole('bibliothequaire');
+        AuthGuard::requireMinRole('utilisateur');
 
         $req = Flight::request()->data;
         $membreId = (int) ($req['id_membre'] ?? 0);
@@ -67,7 +67,7 @@ class EmpruntController
 
     public function retour(string $id): void
     {
-        AuthGuard::requireMinRole('bibliothequaire');
+        AuthGuard::requireMinRole('utilisateur');
 
         try {
             $this->empruntRepo->validerRetour((int) $id);
