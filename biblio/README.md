@@ -1,6 +1,6 @@
-# Biblio — Gestion de bibliothèque (Flight PHP + SQLite)
+# Papeterie — Gestion de papeterie (Flight PHP + SQLite)
 
-Application web PHP (Flight) pour gérer une petite bibliothèque : authentification, rôles, gestion des membres/clients, catalogue de livres, emprunts.
+Application web PHP (Flight) pour gérer une papeterie : authentification, rôles, gestion des clients/membres, catalogue de produits/fournitures et catégories, commandes/mouvements de stock.
 
 ## Prérequis
 
@@ -31,7 +31,7 @@ sqlite3 database/biblio.sqlite < database/seed.sql
 
 Fichiers SQL :
 - `database/schema.sql` : structure des tables
-- `database/seed.sql` : données de test (rôles, membres, livres, emprunts)
+- `database/seed.sql` : données de test (rôles, membres, produits, catégories, mouvements)
 
 ## Lancer le projet
 
@@ -53,7 +53,7 @@ Mot de passe pour tous les comptes : `password123`
 | Gestionnaire | `lina@example.com` | `password123` |
 | Utilisateur | `toky@example.com` | `password123` |
 
-## Fonctionnalités (niveau 1)
+## Fonctionnalités
 
 - **Authentification** : inscription, connexion, déconnexion (mots de passe hachés avec `password_hash` / `password_verify`)
 - **Rôles & protection des routes** :
@@ -62,19 +62,22 @@ Mot de passe pour tous les comptes : `password123`
   - Gestionnaire
   - Administrateur
 - **Gestion des membres/clients (admin)** : liste, détail, création, modification, suppression (avec confirmation)
+- **Produits & catégories (gestionnaire+)** :
+  - Produits/fournitures : liste, ajout, modification, suppression
+  - Catégories : liste, ajout, modification, suppression (avec confirmation)
 - **Base SQLite** : recréable via `schema.sql` + `seed.sql`
 
 ## Routes utiles
 
-- `/` : accueil / vitrine
+- `/` : vitrine (accueil)
 - `/register` : inscription
 - `/login` : connexion
 - `/logout` : déconnexion
 - `/espace` : espace utilisateur connecté
-- `/admin/membres` : gestion des membres (admin)
-- `/admin/membres/create` : création d'un membre (admin)
+- `/admin/membres` : gestion des membres/clients (admin)
 - `/admin/membres/{id}` : détail d'un membre (admin)
-- `/gerant/livres` : gestion des livres (gestionnaire+)
+- `/gerant/livres` : gestion des produits/fournitures (gestionnaire+)
+- `/gerant/categories` : gestion des catégories (gestionnaire+)
 
 ## Structure du projet
 
@@ -96,3 +99,8 @@ biblio/
 │   └── index.php
 └── vendor/
 ```
+
+## Note
+
+La base de données a été refactorée pour le contexte **papeterie** (tables `produit`, `marque`, `commande`, `commande_ligne`, `produit_stock`).
+Les routes historiques (`/livres`, `/emprunts`, `/auteurs`, `/gerant/livres`) restent disponibles en alias pour compatibilité.

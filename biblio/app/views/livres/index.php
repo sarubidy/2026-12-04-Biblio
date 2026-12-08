@@ -1,7 +1,7 @@
 <!-- app/views/livres/index.php -->
-<h1>Catalogue des livres</h1>
+<h1>Catalogue des produits</h1>
 
-<form method="GET" action="<?= $baseUrl ?>/livres">
+<form method="GET" action="<?= $baseUrl ?>/produits">
     <input type="text" name="q" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Titre ou auteur...">
     <select name="categorie">
         <option value="">Toutes catégories</option>
@@ -14,11 +14,11 @@
     <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort']) ?>">
     <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir']) ?>">
     <button type="submit">Filtrer / Rechercher</button>
-    <a href="<?= $baseUrl ?>/livres">Réinitialiser</a>
+    <a href="<?= $baseUrl ?>/produits">Réinitialiser</a>
 </form>
 
 <?php if (empty($pagination['items'])): ?>
-    <p>Aucun livre trouvé pour ces critères.</p>
+    <p>Aucun produit trouvé pour ces critères.</p>
 <?php else: ?>
     <table border="1" cellpadding="6">
         <thead>

@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS roles (
     nom VARCHAR(50) NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS auteur (
+CREATE TABLE IF NOT EXISTS marque (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(50) NOT NULL,
     prenoms VARCHAR(50),
@@ -17,12 +17,12 @@ CREATE TABLE IF NOT EXISTS categorie (
     libelle VARCHAR(50) NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS livre (
+CREATE TABLE IF NOT EXISTS produit (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    titre VARCHAR(150) NOT NULL,
-    id_auteur INTEGER NOT NULL,
+    nom VARCHAR(150) NOT NULL,
+    id_marque INTEGER NOT NULL,
     id_categorie INTEGER NOT NULL,
-    FOREIGN KEY (id_auteur) REFERENCES auteur(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_marque) REFERENCES marque(id) ON DELETE CASCADE,
     FOREIGN KEY (id_categorie) REFERENCES categorie(id) ON DELETE CASCADE
 );
 
@@ -38,26 +38,26 @@ CREATE TABLE IF NOT EXISTS membre (
     FOREIGN KEY (role_id) REFERENCES roles(id)
 );
 
-CREATE TABLE IF NOT EXISTS emprunt (
+CREATE TABLE IF NOT EXISTS commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    date_emprunt DATETIME NOT NULL,
+    date_commande DATETIME NOT NULL,
     id_membre INTEGER NOT NULL,
-    nombre_livre INTEGER NOT NULL DEFAULT 0,
+    nombre_produits INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (id_membre) REFERENCES membre(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS emprunt_fille (
+CREATE TABLE IF NOT EXISTS commande_ligne (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_emprunt INTEGER NOT NULL,
-    id_livre INTEGER NOT NULL,
-    date_retour DATETIME, -- NULL si le livre n'est pas encore rendu
-    FOREIGN KEY (id_emprunt) REFERENCES emprunt(id) ON DELETE CASCADE,
-    FOREIGN KEY (id_livre) REFERENCES livre(id) ON DELETE CASCADE
+    id_commande INTEGER NOT NULL,
+    id_produit INTEGER NOT NULL,
+    date_retour DATETIME, -- NULL si non clôturé
+    FOREIGN KEY (id_commande) REFERENCES commande(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_produit) REFERENCES produit(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS livre_dispo (
+CREATE TABLE IF NOT EXISTS produit_stock (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_livre INTEGER NOT NULL UNIQUE,
-    nombre_livre_disponible INTEGER NOT NULL DEFAULT 0,
-    FOREIGN KEY (id_livre) REFERENCES livre(id) ON DELETE CASCADE
+    id_produit INTEGER NOT NULL UNIQUE,
+    quantite_disponible INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (id_produit) REFERENCES produit(id) ON DELETE CASCADE
 );

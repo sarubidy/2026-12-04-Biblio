@@ -19,20 +19,38 @@ use App\Services\AuthGuard;
 Flight::route('GET /', [VitrineController::class, 'home']);
 Flight::route('GET /livres', [VitrineController::class, 'livres']);
 Flight::route('GET /livres/@id', [VitrineController::class, 'livreDetail']);
+Flight::route('GET /produits', [VitrineController::class, 'livres']);
+Flight::route('GET /produits/@id', [VitrineController::class, 'livreDetail']);
 Flight::route('GET /categories', [VitrineController::class, 'categories']);
 Flight::route('GET /auteurs', [VitrineController::class, 'auteurs']);
+Flight::route('GET /marques', [VitrineController::class, 'auteurs']);
 
-// 2. Bibliothécaire
+// 2. Bibliothécaire / Commandes-mouvements
 Flight::route('GET /emprunts', [EmpruntController::class, 'index']);
 Flight::route('GET /emprunts/create', [EmpruntController::class, 'createForm']);
 Flight::route('POST /emprunts', [EmpruntController::class, 'store']);
 Flight::route('POST /emprunts/retour/@id', [EmpruntController::class, 'retour']);
+// Alias papeterie (compatibilité)
+Flight::route('GET /commandes', [EmpruntController::class, 'index']);
+Flight::route('GET /commandes/create', [EmpruntController::class, 'createForm']);
+Flight::route('POST /commandes', [EmpruntController::class, 'store']);
+Flight::route('POST /commandes/retour/@id', [EmpruntController::class, 'retour']);
 
 // 3. Gérant (et Admin supérieur)
 Flight::route('GET /gerant/livres', [GerantController::class, 'livres']);
 Flight::route('POST /gerant/livres', [GerantController::class, 'storeLivre']);
 Flight::route('POST /gerant/livres/@id/update', [GerantController::class, 'updateLivre']);
 Flight::route('POST /gerant/livres/@id/delete', [GerantController::class, 'deleteLivre']);
+// Alias papeterie (compatibilité)
+Flight::route('GET /gerant/produits', [GerantController::class, 'livres']);
+Flight::route('POST /gerant/produits', [GerantController::class, 'storeLivre']);
+Flight::route('POST /gerant/produits/@id/update', [GerantController::class, 'updateLivre']);
+Flight::route('POST /gerant/produits/@id/delete', [GerantController::class, 'deleteLivre']);
+
+Flight::route('GET /gerant/categories', [GerantController::class, 'categories']);
+Flight::route('POST /gerant/categories', [GerantController::class, 'storeCategory']);
+Flight::route('POST /gerant/categories/@id/update', [GerantController::class, 'updateCategory']);
+Flight::route('POST /gerant/categories/@id/delete', [GerantController::class, 'deleteCategory']);
 Flight::route('GET /gerant/membres', [GerantController::class, 'membres']);
 
 // 4. Admin (rôle supérieur : dashboard, rôles, gérants & bibliothécaires)

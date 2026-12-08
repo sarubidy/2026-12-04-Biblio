@@ -10,17 +10,17 @@
                 <?php $role = $user['role'] ?? 'visiteur'; ?>
                 <?php if ($role !== 'administrateur'): ?>
                     <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/">Vitrine</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/livres">Articles</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/produits">Produits</a></li>
                     <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/categories">Catégories</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/auteurs">Auteurs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="<?= BASE_URL ?>/marques">Marques / Fournisseurs</a></li>
                 <?php endif; ?>
 
                 <?php if (in_array($role, ['utilisateur','gestionnaire','administrateur'], true)): ?>
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Espace Utilisateur</a>
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="<?= BASE_URL ?>/emprunts">Commandes / Mouvements</a></li>
-                        <li><a class="dropdown-item" href="<?= BASE_URL ?>/emprunts/create">Saisir une commande</a></li>
+                        <li><a class="dropdown-item" href="<?= BASE_URL ?>/commandes">Commandes / Mouvements de stock</a></li>
+                        <li><a class="dropdown-item" href="<?= BASE_URL ?>/commandes/create">Nouvelle commande / sortie</a></li>
                     </ul>
                 </li>
                 <?php endif; ?>
@@ -29,7 +29,8 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Espace Gestionnaire</a>
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="<?= BASE_URL ?>/gerant/livres">Gestion des articles</a></li>
+                        <li><a class="dropdown-item" href="<?= BASE_URL ?>/gerant/produits">Produits / Fournitures</a></li>
+                        <li><a class="dropdown-item" href="<?= BASE_URL ?>/gerant/categories">Catégories</a></li>
                         <li><a class="dropdown-item" href="<?= BASE_URL ?>/gerant/membres">Liste des membres</a></li>
                         <li><a class="dropdown-item" href="<?= BASE_URL ?>/gestionnaire/rapport">Rapport d'activité</a></li>
                     </ul>

@@ -56,12 +56,12 @@ class EmpruntController
 
         try {
             if ($membreId <= 0) {
-                throw new \RuntimeException('Veuillez choisir un membre.');
+                throw new \RuntimeException('Veuillez choisir un client/membre.');
             }
             $this->empruntRepo->creerEmprunt($membreId, $livreIds);
-            Flight::redirect(BASE_URL . '/emprunts?msg=' . urlencode('Emprunt validé avec succès.'));
+            Flight::redirect(BASE_URL . '/commandes?msg=' . urlencode('Commande / sortie enregistrée avec succès.'));
         } catch (\Throwable $e) {
-            Flight::redirect(BASE_URL . '/emprunts/create?err=' . urlencode($e->getMessage()));
+            Flight::redirect(BASE_URL . '/commandes/create?err=' . urlencode($e->getMessage()));
         }
     }
 
@@ -71,9 +71,9 @@ class EmpruntController
 
         try {
             $this->empruntRepo->validerRetour((int) $id);
-            Flight::redirect(BASE_URL . '/emprunts?msg=' . urlencode('Retour enregistré.'));
+            Flight::redirect(BASE_URL . '/commandes?msg=' . urlencode('Retour / clôture enregistré(e).'));
         } catch (\Throwable $e) {
-            Flight::redirect(BASE_URL . '/emprunts?err=' . urlencode($e->getMessage()));
+            Flight::redirect(BASE_URL . '/commandes?err=' . urlencode($e->getMessage()));
         }
     }
 }
