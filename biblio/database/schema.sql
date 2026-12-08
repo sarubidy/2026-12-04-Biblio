@@ -1,0 +1,63 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS roles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS auteur (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom VARCHAR(50) NOT NULL,
+    prenoms VARCHAR(50),
+    date_naissance DATE
+);
+
+CREATE TABLE IF NOT EXISTS categorie (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS livre (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titre VARCHAR(150) NOT NULL,
+    id_auteur INTEGER NOT NULL,
+    id_categorie INTEGER NOT NULL,
+    FOREIGN KEY (id_auteur) REFERENCES auteur(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_categorie) REFERENCES categorie(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS membre (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom VARCHAR(50) NOT NULL,
+    prenoms VARCHAR(50),
+    date_naissance DATE,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    telephone VARCHAR(50) NOT NULL,
+    role_id INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (role_id) REFERENCES roles(id)
+);
+
+CREATE TABLE IF NOT EXISTS emprunt (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date_emprunt DATETIME NOT NULL,
+    id_membre INTEGER NOT NULL,
+    nombre_livre INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (id_membre) REFERENCES membre(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS emprunt_fille (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_emprunt INTEGER NOT NULL,
+    id_livre INTEGER NOT NULL,
+    date_retour DATETIME, -- NULL si le livre n'est pas encore rendu
+    FOREIGN KEY (id_emprunt) REFERENCES emprunt(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_livre) REFERENCES livre(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS livre_dispo (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_livre INTEGER NOT NULL UNIQUE,
+    nombre_livre_disponible INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (id_livre) REFERENCES livre(id) ON DELETE CASCADE
+);
