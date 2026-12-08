@@ -27,7 +27,7 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
             <div class="login-header">
                     <img src="<?= BASE_URL ?>/assets/images/i7.png">
                 <h3>Créer un compte</h3>
-                <p>Rejoignez la communauté ÉchangeTroc</p>
+                <p>Bibliotheque</p>
             </div>
 
             <!-- Formulaire -->
@@ -37,7 +37,8 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
                     <div class="alert alert-success rounded-3">Inscription réussie ✅</div>
                 <?php endif; ?>
 
-                <form id="registerForm" method="post" action="<?= BASE_URL ?>/register" novalidate>
+                <form id="registerForm" method="post" action="<?= BASE_URL ?>/register"
+      data-validate-url="<?= BASE_URL ?>/api/validate/register" novalidate>
                     <div id="formStatus" class="alert d-none"></div>
 
                     <div class="row g-3">
