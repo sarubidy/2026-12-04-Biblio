@@ -9,12 +9,12 @@ class AdminGerantRepository
     public function __construct(private PDO $db) {}
 
     // --- GÉRANT : CRUD Produits & Liste Membres ---
-    public function createLivre(string $titre, int $auteurId, int $categorieId, int $stock): void
+    public function createLivre(string $titre, float $prix, int $auteurId, int $categorieId, int $stock): void
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare('INSERT INTO produit (nom, id_marque, id_categorie) VALUES (:t, :a, :c)');
-            $stmt->execute([':t' => $titre, ':a' => $auteurId, ':c' => $categorieId]);
+            $stmt = $this->db->prepare('INSERT INTO produit (nom, prix, id_marque, id_categorie) VALUES (:t, :p, :a, :c)');
+            $stmt->execute([':t' => $titre, ':p' => max(0, $prix), ':a' => $auteurId, ':c' => $categorieId]);
             $livreId = (int) $this->db->lastInsertId();
 
             $stDispo = $this->db->prepare('INSERT INTO produit_stock (id_produit, quantite_disponible) VALUES (:l, :q)');
@@ -26,12 +26,12 @@ class AdminGerantRepository
         }
     }
 
-    public function updateLivre(int $id, string $titre, int $auteurId, int $categorieId, int $stock): void
+    public function updateLivre(int $id, string $titre, float $prix, int $auteurId, int $categorieId, int $stock): void
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare('UPDATE produit SET nom = :t, id_marque = :a, id_categorie = :c WHERE id = :id');
-            $stmt->execute([':t' => $titre, ':a' => $auteurId, ':c' => $categorieId, ':id' => $id]);
+            $stmt = $this->db->prepare('UPDATE produit SET nom = :t, prix = :p, id_marque = :a, id_categorie = :c WHERE id = :id');
+            $stmt->execute([':t' => $titre, ':p' => max(0, $prix), ':a' => $auteurId, ':c' => $categorieId, ':id' => $id]);
 
             $stDispo = $this->db->prepare('
                 INSERT INTO produit_stock (id_produit, quantite_disponible) VALUES (:id, :q)

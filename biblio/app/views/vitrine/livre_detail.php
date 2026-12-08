@@ -15,6 +15,7 @@
             <h2><?= htmlspecialchars($livre['titre']) ?></h2>
             <p class="mb-1"><strong>Marque / Fournisseur :</strong> <?= htmlspecialchars(trim($livre['auteur_nom'] . ' ' . $livre['auteur_prenoms'])) ?></p>
             <p class="mb-1"><strong>Catégorie :</strong> <?= htmlspecialchars($livre['categorie']) ?></p>
+            <p class="mb-1"><strong>Prix :</strong> <?= number_format((float)($livre['prix'] ?? 0), 2, ',', ' ') ?> Ar</p>
             <p class="mb-0"><strong>Stock disponible :</strong> <span class="badge <?= $livre['disponible'] > 0 ? 'bg-success' : 'bg-danger' ?>"><?= (int) $livre['disponible'] ?></span></p>
         </div>
     </div>

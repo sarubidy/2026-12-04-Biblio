@@ -19,11 +19,11 @@ INSERT INTO categorie (libelle) VALUES
     ('Bureautique'),
     ('Papier & Cahiers');
 
-INSERT INTO produit (nom, id_marque, id_categorie) VALUES
-    ('Stylo bille bleu', 1, 1),
-    ('Cahier 200 pages', 3, 3),
-    ('Règle 30cm', 2, 1),
-    ('Ramette A4 500 feuilles', 3, 2);
+INSERT INTO produit (nom, prix, id_marque, id_categorie) VALUES
+    ('Stylo bille bleu', 500, 1, 1),
+    ('Cahier 200 pages', 2500, 3, 3),
+    ('Règle 30cm', 800, 2, 1),
+    ('Ramette A4 500 feuilles', 22000, 3, 2);
 
 -- Mot de passe par défaut pour les comptes de test : password123
 -- Rôles du projet : Visiteur (non connecté), Utilisateur, Gestionnaire, Administrateur

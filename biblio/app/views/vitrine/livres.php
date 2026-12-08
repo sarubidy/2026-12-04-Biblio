@@ -46,6 +46,7 @@
                         <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'titre', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Produit</a></th>
                         <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'auteur', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Marque / Fournisseur</a></th>
                         <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'categorie', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Catégorie</a></th>
+                        <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'prix', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Prix</a></th>
                         <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'dispo', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Dispo</a></th>
                         <th></th>
                     </tr>
@@ -56,6 +57,7 @@
                             <td><?= htmlspecialchars($l['titre']) ?></td>
                             <td><?= htmlspecialchars(trim($l['auteur_nom'] . ' ' . $l['auteur_prenoms'])) ?></td>
                             <td><?= htmlspecialchars($l['categorie']) ?></td>
+                            <td><?= number_format((float)($l['prix'] ?? 0), 2, ',', ' ') ?> Ar</td>
                             <td><span class="badge <?= $l['disponible'] > 0 ? 'bg-success' : 'bg-danger' ?>"><?= (int) $l['disponible'] ?></span></td>
                             <td><a href="<?= BASE_URL ?>/produits/<?= (int) $l['id'] ?>" class="btn btn-sm btn-outline-primary">Détail</a></td>
                         </tr>

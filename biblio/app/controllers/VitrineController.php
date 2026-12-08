@@ -15,10 +15,15 @@ class VitrineController
         $this->repo = new CatalogueRepository(Flight::db());
     }
 
-    private function guardCatalogue(): void
+    private function guardCatalogueRead(): void
     {
-        // Visiteur = non connecté (accès autorisé à la vitrine)
-        // Administrateur = redirigé vers son espace
+        // Lecture catalogue produits : utilisateur connecté (utilisateur/gestionnaire/admin)
+        if (!AuthGuard::check()) {
+            Flight::redirect(BASE_URL . '/login');
+            exit;
+        }
+
+        // Administrateur redirigé vers son espace
         if (AuthGuard::hasRole('administrateur')) {
             Flight::redirect(BASE_URL . '/admin/membres');
             exit;
@@ -27,7 +32,11 @@ class VitrineController
 
     public function home(): void
     {
-        $this->guardCatalogue();
+        // Accueil public
+        if (AuthGuard::hasRole('administrateur')) {
+            Flight::redirect(BASE_URL . '/admin/membres');
+            exit;
+        }
         Flight::render('vitrine/home', [
             'user' => AuthGuard::currentUser(),
             'stats' => $this->repo->getHomeStats(),
@@ -38,7 +47,7 @@ class VitrineController
 
     public function livres(): void
     {
-        $this->guardCatalogue();
+        $this->guardCatalogueRead();
         $q = Flight::request()->query;
         $search = trim((string) ($q['q'] ?? ''));
         $catId = ($q['categorie'] ?? '') !== '' ? (int) $q['categorie'] : null;
@@ -64,7 +73,7 @@ class VitrineController
 
     public function livreDetail(string $id): void
     {
-        $this->guardCatalogue();
+        $this->guardCatalogueRead();
         if (!ctype_digit($id) || (int) $id <= 0) {
             Flight::notFound();
             return;
@@ -84,7 +93,7 @@ class VitrineController
 
     public function categories(): void
     {
-        $this->guardCatalogue();
+        $this->guardCatalogueRead();
         Flight::render('vitrine/categories', [
             'user' => AuthGuard::currentUser(),
             'categories' => $this->repo->getCategoriesWithCount(),
@@ -93,7 +102,7 @@ class VitrineController
 
     public function auteurs(): void
     {
-        $this->guardCatalogue();
+        $this->guardCatalogueRead();
         Flight::render('vitrine/auteurs', [
             'user' => AuthGuard::currentUser(),
             'auteurs' => $this->repo->getAuteursWithCount(),

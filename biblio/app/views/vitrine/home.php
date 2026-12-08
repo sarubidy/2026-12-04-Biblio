@@ -29,7 +29,8 @@
                     <div class="card-body">
                         <span class="badge bg-secondary mb-2"><?= htmlspecialchars($l['categorie']) ?></span>
                         <h5 class="card-title"><?= htmlspecialchars($l['titre']) ?></h5>
-                        <p class="card-text text-muted"><?= htmlspecialchars(trim($l['auteur_nom'] . ' ' . $l['auteur_prenoms'])) ?></p>
+                        <p class="card-text text-muted mb-1"><?= htmlspecialchars(trim($l['auteur_nom'] . ' ' . $l['auteur_prenoms'])) ?></p>
+                        <p class="fw-semibold mb-0"><?= number_format((float)($l['prix'] ?? 0), 2, ',', ' ') ?> Ar</p>
                     </div>
                     <div class="card-footer d-flex justify-content-between align-items-center">
                         <span class="badge <?= $l['disponible'] > 0 ? 'bg-success' : 'bg-danger' ?>"><?= (int) $l['disponible'] ?> dispo</span>

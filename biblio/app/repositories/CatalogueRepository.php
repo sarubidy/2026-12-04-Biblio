@@ -21,7 +21,7 @@ class CatalogueRepository
     public function getRecentLivres(int $limit = 4): array
     {
         $stmt = $this->db->prepare("
-            SELECT p.id, p.nom AS titre, m.nom AS auteur_nom, m.prenoms AS auteur_prenoms,
+            SELECT p.id, p.nom AS titre, p.prix, m.nom AS auteur_nom, m.prenoms AS auteur_prenoms,
                    c.libelle AS categorie, COALESCE(ps.quantite_disponible, 0) AS disponible
             FROM produit p
             INNER JOIN marque m ON m.id = p.id_marque
@@ -64,6 +64,7 @@ class CatalogueRepository
             'auteur' => 'm.nom',
             'categorie' => 'c.libelle',
             'dispo' => 'ps.quantite_disponible',
+            'prix' => 'p.prix',
         ];
         $orderBy = $allowedSort[$sort] ?? 'p.nom';
         $orderDir = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
@@ -100,7 +101,7 @@ class CatalogueRepository
         $total = (int) $countStmt->fetchColumn();
 
         $stmt = $this->db->prepare("
-            SELECT p.id, p.nom AS titre, p.id_marque AS id_auteur, p.id_categorie,
+            SELECT p.id, p.nom AS titre, p.prix, p.id_marque AS id_auteur, p.id_categorie,
                    m.nom AS auteur_nom, m.prenoms AS auteur_prenoms,
                    c.libelle AS categorie,
                    COALESCE(ps.quantite_disponible, 0) AS disponible
@@ -131,7 +132,7 @@ class CatalogueRepository
     public function findLivreDetail(int $id): ?array
     {
         $stmt = $this->db->prepare("
-            SELECT p.id, p.nom AS titre, p.id_marque AS id_auteur, p.id_categorie,
+            SELECT p.id, p.nom AS titre, p.prix, p.id_marque AS id_auteur, p.id_categorie,
                    m.nom AS auteur_nom, m.prenoms AS auteur_prenoms, m.date_naissance AS auteur_naissance,
                    c.libelle AS categorie,
                    COALESCE(ps.quantite_disponible, 0) AS disponible
