@@ -19,17 +19,55 @@ class GerantController
         $this->catRepo = new CatalogueRepository($db);
     }
 
+    /** Paramètres de liste (recherche, filtres, tri, page) lus et validés depuis un tableau (GET ou « retour »). */
+    private function listParams(array $q): array
+    {
+        $sort = (string) ($q['sort'] ?? 'id');
+        $dir = strtoupper((string) ($q['dir'] ?? 'DESC'));
+        $statut = (string) ($q['statut'] ?? '');
+
+        return [
+            'q' => trim((string) ($q['q'] ?? '')),
+            'categorie' => ($q['categorie'] ?? '') !== '' ? (int) $q['categorie'] : null,
+            'auteur' => ($q['auteur'] ?? '') !== '' ? (int) $q['auteur'] : null,
+            'statut' => in_array($statut, ['en_stock', 'rupture'], true) ? $statut : '',
+            'sort' => in_array($sort, ['id', 'titre', 'auteur', 'categorie', 'dispo'], true) ? $sort : 'id',
+            'dir' => $dir === 'ASC' ? 'ASC' : 'DESC',
+        ];
+    }
+
+    /** URL de retour vers la liste en conservant recherche / filtres / tri / page après une action. */
+    private function listUrl(string $type, string $message): string
+    {
+        $raw = (string) (Flight::request()->data['retour'] ?? '');
+        parse_str($raw, $back);
+        $params = array_filter($this->listParams($back), fn($v) => $v !== '' && $v !== null);
+        if ((int) ($back['page'] ?? 1) > 1) {
+            $params['page'] = (int) $back['page'];
+        }
+        $params[$type] = $message;
+        return BASE_URL . '/gerant/produits?' . http_build_query($params);
+    }
+
     public function livres(): void
     {
         AuthGuard::requireMinRole('gestionnaire');
 
+        $q = Flight::request()->query;
+        $filters = $this->listParams($q->getData());
+        $page = max(1, (int) ($q['page'] ?? 1));
+
         Flight::render('gerant/livres', [
             'user' => AuthGuard::currentUser(),
-            'livres' => $this->catRepo->paginateLivres('', null, null, 'titre', 'ASC', 1, 200)['items'],
+            'pagination' => $this->catRepo->paginateLivres(
+                $filters['q'], $filters['categorie'], $filters['auteur'],
+                $filters['sort'], $filters['dir'], $page, 15, $filters['statut']
+            ),
+            'filters' => $filters,
             'auteurs' => $this->catRepo->getAuteursWithCount(),
             'categories' => $this->catRepo->getCategoriesWithCount(),
-            'flash' => Flight::request()->query['msg'] ?? '',
-            'error' => Flight::request()->query['err'] ?? '',
+            'flash' => $q['msg'] ?? '',
+            'error' => $q['err'] ?? '',
         ]);
     }
 
@@ -57,9 +95,9 @@ class GerantController
 
         try {
             $this->repo->updateLivre((int) $id, trim((string) $d['titre']), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 0));
-            Flight::redirect(BASE_URL . '/gerant/produits?msg=' . urlencode('Livre modifié.'));
+            Flight::redirect($this->listUrl('msg', 'Livre modifié.'));
         } catch (\Throwable $e) {
-            Flight::redirect(BASE_URL . '/gerant/produits?err=' . urlencode($e->getMessage()));
+            Flight::redirect($this->listUrl('err', $e->getMessage()));
         }
     }
 
@@ -67,7 +105,7 @@ class GerantController
     {
         AuthGuard::requireMinRole('gestionnaire');
         $this->repo->deleteLivre((int) $id);
-        Flight::redirect(BASE_URL . '/gerant/produits?msg=' . urlencode('Livre supprimé.'));
+        Flight::redirect($this->listUrl('msg', 'Livre supprimé.'));
     }
 
     public function membres(): void

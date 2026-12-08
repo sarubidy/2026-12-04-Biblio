@@ -38,12 +38,76 @@
         </div>
     </form>
 
+    <?php
+    $filters += ['q' => '', 'categorie' => null, 'auteur' => null, 'statut' => '', 'sort' => 'id', 'dir' => 'DESC'];
+    $hasFilters = $filters['q'] !== '' || $filters['categorie'] || $filters['auteur'] || $filters['statut'] !== '';
+    $retour = http_build_query(array_filter(array_merge($filters, ['page' => $pagination['page']]), fn($v) => $v !== '' && $v !== null));
+    // En-tête triable : clic sur la colonne active = inverse le sens ; filtres conservés, retour page 1
+    $th = function (string $key, string $label) use ($filters) {
+        $actif = $filters['sort'] === $key;
+        $next = $actif && $filters['dir'] === 'ASC' ? 'DESC' : 'ASC';
+        $href = BASE_URL . '/gerant/produits?' . http_build_query(array_merge($filters, ['sort' => $key, 'dir' => $next]));
+        $arrow = $actif ? ($filters['dir'] === 'ASC' ? ' ▲' : ' ▼') : '';
+        $aria = $actif ? ' aria-sort="' . ($filters['dir'] === 'ASC' ? 'ascending' : 'descending') . '"' : '';
+        return '<th' . $aria . '><a class="text-white text-decoration-none" href="' . htmlspecialchars($href) . '">' . $label . $arrow . '</a></th>';
+    };
+    ?>
+    <form method="GET" action="<?= BASE_URL ?>/gerant/produits" class="row g-2 mb-3" data-live-search data-live-target="#results">
+        <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort']) ?>">
+        <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir']) ?>">
+        <div class="col-md-3">
+            <input type="search" name="q" class="form-control" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Produit ou marque..." autocomplete="off">
+        </div>
+        <div class="col-md-2">
+            <select name="categorie" class="form-select" onchange="this.form.requestSubmit()">
+                <option value="">Toutes catégories</option>
+                <?php foreach ($categories as $c): ?>
+                    <option value="<?= (int) $c['id'] ?>" <?= (int) $filters['categorie'] === (int) $c['id'] ? 'selected' : '' ?>><?= htmlspecialchars($c['libelle']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="auteur" class="form-select" onchange="this.form.requestSubmit()">
+                <option value="">Toutes marques / fournisseurs</option>
+                <?php foreach ($auteurs as $a): ?>
+                    <option value="<?= (int) $a['id'] ?>" <?= (int) $filters['auteur'] === (int) $a['id'] ? 'selected' : '' ?>><?= htmlspecialchars(trim($a['nom'] . ' ' . $a['prenoms'])) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="statut" class="form-select" onchange="this.form.requestSubmit()">
+                <option value="">Tous les stocks</option>
+                <option value="en_stock" <?= $filters['statut'] === 'en_stock' ? 'selected' : '' ?>>En stock</option>
+                <option value="rupture" <?= $filters['statut'] === 'rupture' ? 'selected' : '' ?>>En rupture</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button class="btn btn-primary w-100" type="submit">Filtrer</button>
+            <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/gerant/produits">Reset</a>
+        </div>
+    </form>
+
+    <div id="results">
+    <?php if (empty($pagination['items'])): ?>
+        <div class="alert alert-warning text-center py-4" role="status">
+            <h5 class="alert-heading mb-2">Aucun produit trouvé</h5>
+            <?php if ($hasFilters): ?>
+                <p class="mb-3">Aucun produit ne correspond à votre recherche ou aux filtres sélectionnés.</p>
+                <a class="btn btn-outline-secondary btn-sm" href="<?= BASE_URL ?>/gerant/produits">Réinitialiser les filtres</a>
+            <?php else: ?>
+                <p class="mb-0">Aucun produit enregistré pour le moment.</p>
+            <?php endif; ?>
+        </div>
+    <?php else: ?>
     <table class="table table-bordered bg-white align-middle">
-        <thead class="table-dark"><tr><th>ID</th><th>Produit</th><th>Marque / Fournisseur</th><th>Catégorie</th><th>Stock dispo</th><th>Actions</th></tr></thead>
+        <thead class="table-dark"><tr>
+            <?= $th('id', 'ID') ?><?= $th('titre', 'Produit') ?><?= $th('auteur', 'Marque / Fournisseur') ?><?= $th('categorie', 'Catégorie') ?><?= $th('dispo', 'Stock dispo') ?><th>Actions</th>
+        </tr></thead>
         <tbody>
-            <?php foreach ($livres as $l): ?>
+            <?php foreach ($pagination['items'] as $l): ?>
                 <tr>
                     <form method="POST" action="<?= BASE_URL ?>/gerant/produits/<?= $l['id'] ?>/update">
+                        <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
                         <td><?= $l['id'] ?></td>
                         <td><input type="text" name="titre" value="<?= htmlspecialchars($l['titre']) ?>" class="form-control form-control-sm"></td>
                         <td>
@@ -65,6 +129,7 @@
                             <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
                     </form>
                             <form method="POST" action="<?= BASE_URL ?>/gerant/produits/<?= $l['id'] ?>/delete" onsubmit="return confirm('Supprimer ce produit ?');">
+                                <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
                                 <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
                             </form>
                         </td>
@@ -72,7 +137,22 @@
             <?php endforeach; ?>
         </tbody>
     </table>
+
+    <nav class="d-flex justify-content-between align-items-center">
+        <span>Page <?= $pagination['page'] ?> / <?= $pagination['totalPages'] ?> (<?= $pagination['total'] ?> produit<?= $pagination['total'] > 1 ? 's' : '' ?>)</span>
+        <div class="btn-group">
+            <?php if ($pagination['page'] > 1): ?>
+                <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/gerant/produits?<?= htmlspecialchars(http_build_query(array_merge($filters, ['page' => $pagination['page'] - 1]))) ?>">Précédent</a>
+            <?php endif; ?>
+            <?php if ($pagination['page'] < $pagination['totalPages']): ?>
+                <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/gerant/produits?<?= htmlspecialchars(http_build_query(array_merge($filters, ['page' => $pagination['page'] + 1]))) ?>">Suivant</a>
+            <?php endif; ?>
+        </div>
+    </nav>
+    <?php endif; ?>
+    </div>
 </div>
 <script src="<?= BASE_URL ?>/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/search-debounce.js"></script>
 </body>
 </html>
