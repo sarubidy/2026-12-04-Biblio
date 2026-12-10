@@ -55,10 +55,32 @@ class EmpruntController
         $user = AuthGuard::currentUser();
         $membreId = $this->isManager() ? null : (int)($user['id'] ?? 0);
 
+        $q = Flight::request()->query;
+        $isDate = fn($v) => is_string($v) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) !== false;
+
+        $statut = (string) ($q['statut'] ?? '');
+        $du = $isDate($q['du'] ?? null) ? $q['du'] : '';
+        $au = $isDate($q['au'] ?? null) ? $q['au'] : '';
+        if ($du !== '' && $au !== '' && $du > $au) {
+            [$du, $au] = [$au, $du]; // période inversée : on remet dans l'ordre
+        }
+        $sort = (string) ($q['sort'] ?? 'date');
+        $dir = strtoupper((string) ($q['dir'] ?? 'DESC'));
+        $filters = [
+            'sort' => in_array($sort, ['date', 'numero', 'client', 'nb_produits', 'statut'], true) ? $sort : 'date',
+            'dir' => $dir === 'ASC' ? 'ASC' : 'DESC',
+            'statut' => in_array($statut, ['en_cours', 'cloturee'], true) ? $statut : '',
+            'du' => $du,
+            'au' => $au,
+            'categorie' => ($q['categorie'] ?? '') !== '' ? (int) $q['categorie'] : null,
+        ];
+
         Flight::render('bibliothecaire/emprunts', [
             'user' => $user,
-            'emprunts' => $this->empruntRepo->getAllWithLignes($membreId),
+            'emprunts' => $this->empruntRepo->getAllWithLignes($filters, $membreId),
             'isManager' => $this->isManager(),
+            'filters' => $filters,
+            'categories' => $this->catRepo->getCategoriesWithCount(),
             'flash' => Flight::request()->query['msg'] ?? '',
             'error' => Flight::request()->query['err'] ?? '',
         ]);

@@ -21,8 +21,29 @@ class AdminMembreController
     {
         self::ensureAdmin();
         $repo = self::repo();
+        $sort = (string)($_GET['sort'] ?? 'id');
+        $dir = strtoupper((string)($_GET['dir'] ?? 'DESC'));
+        $roles = $repo->getRoles();
+        $roleId = (int)($_GET['role'] ?? 0);
+        if (!in_array($roleId, array_map('intval', array_column($roles, 'id')), true)) {
+            $roleId = 0; // rôle inconnu : pas de filtre
+        }
+        $filters = [
+            'q' => trim((string)($_GET['q'] ?? '')),
+            'role' => $roleId ?: '',
+            'sort' => in_array($sort, ['id', 'nom', 'prenoms', 'email', 'telephone', 'role'], true) ? $sort : 'id',
+            'dir' => $dir === 'ASC' ? 'ASC' : 'DESC',
+        ];
+
         Flight::render('admin/membres/index', [
-            'membres' => $repo->findAllWithRoles(),
+            'membres' => $repo->search([
+                'q' => $filters['q'],
+                'role_id' => $roleId,
+                'sort' => $filters['sort'],
+                'dir' => $filters['dir'],
+            ]),
+            'roles' => $roles,
+            'filters' => $filters,
             'user' => AuthGuard::currentUser(),
             'success' => $_GET['success'] ?? ''
         ]);

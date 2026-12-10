@@ -74,6 +74,49 @@ class UserRepository {
     return $st->fetchAll(PDO::FETCH_ASSOC);
   }
 
+  /**
+   * Liste filtrée / triée côté serveur.
+   * $f : q (texte), role_id (int|null), sort (id|nom|prenoms|email|telephone|role), dir (ASC|DESC)
+   */
+  public function search(array $f = []) {
+    $where = [];
+    $params = [];
+
+    $q = trim((string)($f['q'] ?? ''));
+    if ($q !== '') {
+      // % et _ saisis par l'utilisateur sont cherchés littéralement
+      $params[':q'] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+      $where[] = "(m.nom LIKE :q ESCAPE '\\' OR m.prenoms LIKE :q ESCAPE '\\' OR m.email LIKE :q ESCAPE '\\' OR m.telephone LIKE :q ESCAPE '\\')";
+    }
+    if (!empty($f['role_id'])) {
+      $where[] = 'm.role_id = :role';
+      $params[':role'] = (int)$f['role_id'];
+    }
+
+    // Colonnes de tri autorisées uniquement
+    $sortable = [
+      'id' => 'm.id',
+      'nom' => 'm.nom COLLATE NOCASE',
+      'prenoms' => 'm.prenoms COLLATE NOCASE',
+      'email' => 'm.email COLLATE NOCASE',
+      'telephone' => 'm.telephone',
+      'role' => 'r.nom',
+    ];
+    $orderBy = $sortable[$f['sort'] ?? 'id'] ?? $sortable['id'];
+    $dir = strtoupper((string)($f['dir'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+
+    $sql = "
+      SELECT m.id, m.nom, m.prenoms, m.email, m.telephone, m.role_id, r.nom AS role
+      FROM membre m
+      LEFT JOIN roles r ON r.id = m.role_id
+      " . ($where ? 'WHERE ' . implode(' AND ', $where) : '') . "
+      ORDER BY $orderBy $dir, m.id DESC
+    ";
+    $st = $this->pdo->prepare($sql);
+    $st->execute($params);
+    return $st->fetchAll(PDO::FETCH_ASSOC);
+  }
+
   public function findById($id) {
     $st = $this->pdo->prepare("
       SELECT m.*, r.nom AS role
@@ -114,4 +157,3 @@ class UserRepository {
     return (bool)$st->fetchColumn();
   }
 }
-
