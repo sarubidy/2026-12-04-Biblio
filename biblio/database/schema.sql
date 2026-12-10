@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS commande (
     date_commande DATETIME NOT NULL,
     id_membre INTEGER NOT NULL,
     nombre_produits INTEGER NOT NULL DEFAULT 0,
+    statut VARCHAR(20) NOT NULL DEFAULT 'draft',
+    total REAL NOT NULL DEFAULT 0,
     FOREIGN KEY (id_membre) REFERENCES membre(id) ON DELETE CASCADE
 );
 
@@ -51,6 +53,8 @@ CREATE TABLE IF NOT EXISTS commande_ligne (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_commande INTEGER NOT NULL,
     id_produit INTEGER NOT NULL,
+    unit_price REAL NOT NULL DEFAULT 0,
+    quantite INTEGER NOT NULL DEFAULT 1,
     date_retour DATETIME, -- NULL si non clôturé
     FOREIGN KEY (id_commande) REFERENCES commande(id) ON DELETE CASCADE,
     FOREIGN KEY (id_produit) REFERENCES produit(id) ON DELETE CASCADE

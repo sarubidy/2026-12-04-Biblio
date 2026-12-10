@@ -22,13 +22,43 @@ class EmpruntController
         $this->adminRepo = new AdminGerantRepository($db);
     }
 
+    private function isManager(): bool
+    {
+        return AuthGuard::hasRole('gestionnaire') || AuthGuard::hasRole('administrateur');
+    }
+
+    private function canAccessCommande(array $commande): bool
+    {
+        $user = AuthGuard::currentUser();
+        if (!$user) return false;
+        if ($this->isManager()) return true;
+        return (int)$commande['id_membre'] === (int)$user['id'];
+    }
+
+    private function ensureCanAccessCommandeId(int $id): array
+    {
+        $commande = $this->empruntRepo->findByIdWithLignes($id);
+        if (!$commande) {
+            Flight::notFound();
+            exit;
+        }
+        if (!$this->canAccessCommande($commande)) {
+            Flight::halt(403, 'Accès refusé : vous ne pouvez accéder qu\'à vos propres commandes.');
+            exit;
+        }
+        return $commande;
+    }
+
     public function index(): void
     {
         AuthGuard::requireMinRole('utilisateur');
+        $user = AuthGuard::currentUser();
+        $membreId = $this->isManager() ? null : (int)($user['id'] ?? 0);
 
         Flight::render('bibliothecaire/emprunts', [
-            'user' => AuthGuard::currentUser(),
-            'emprunts' => $this->empruntRepo->getAllWithLignes(),
+            'user' => $user,
+            'emprunts' => $this->empruntRepo->getAllWithLignes($membreId),
+            'isManager' => $this->isManager(),
             'flash' => Flight::request()->query['msg'] ?? '',
             'error' => Flight::request()->query['err'] ?? '',
         ]);
@@ -37,15 +67,13 @@ class EmpruntController
     public function show(string $id): void
     {
         AuthGuard::requireMinRole('utilisateur');
-        $commande = $this->empruntRepo->findByIdWithLignes((int)$id);
-        if (!$commande) {
-            Flight::notFound();
-            return;
-        }
+        $commande = $this->ensureCanAccessCommandeId((int)$id);
 
         Flight::render('bibliothecaire/commande_show', [
             'user' => AuthGuard::currentUser(),
             'commande' => $commande,
+            'produits' => $this->catRepo->paginateLivres('', null, null, 'titre', 'ASC', 1, 200)['items'],
+            'isManager' => $this->isManager(),
             'flash' => Flight::request()->query['msg'] ?? '',
             'error' => Flight::request()->query['err'] ?? '',
         ]);
@@ -54,10 +82,12 @@ class EmpruntController
     public function createForm(): void
     {
         AuthGuard::requireMinRole('utilisateur');
+        $user = AuthGuard::currentUser();
 
         Flight::render('bibliothecaire/emprunt_create', [
-            'user' => AuthGuard::currentUser(),
-            'membres' => $this->adminRepo->getAllMembres(),
+            'user' => $user,
+            'membres' => $this->isManager() ? $this->adminRepo->getAllMembres() : [],
+            'isManager' => $this->isManager(),
             'livres' => $this->catRepo->paginateLivres('', null, null, 'titre', 'ASC', 1, 200)['items'],
             'error' => Flight::request()->query['err'] ?? '',
         ]);
@@ -66,43 +96,94 @@ class EmpruntController
     public function store(): void
     {
         AuthGuard::requireMinRole('utilisateur');
+        $user = AuthGuard::currentUser();
 
         $req = Flight::request()->data;
-        $membreId = (int) ($req['id_membre'] ?? 0);
+        $membreId = $this->isManager() ? (int) ($req['id_membre'] ?? 0) : (int)($user['id'] ?? 0);
         $livreIds = $req['produits'] ?? $req['livres'] ?? [];
         $livreIds = is_array($livreIds) ? $livreIds : [];
 
         try {
             if ($membreId <= 0) {
-                throw new \RuntimeException('Veuillez choisir un client/membre.');
+                throw new \RuntimeException('Client/membre invalide.');
             }
-            $this->empruntRepo->creerEmprunt($membreId, $livreIds);
-            Flight::redirect(BASE_URL . '/commandes?msg=' . urlencode('Commande / sortie enregistrée avec succès.'));
+            // utilisateur ne crée que pour lui-même (déjà forcé)
+            $id = $this->empruntRepo->creerEmprunt($membreId, $livreIds);
+            Flight::redirect(BASE_URL . '/commandes/' . $id . '?msg=' . urlencode('Commande créée (brouillon).'));
         } catch (\Throwable $e) {
             Flight::redirect(BASE_URL . '/commandes/create?err=' . urlencode($e->getMessage()));
+        }
+    }
+
+    public function addLine(string $id): void
+    {
+        AuthGuard::requireMinRole('utilisateur');
+        $commande = $this->ensureCanAccessCommandeId((int)$id);
+        $produitId = (int)(Flight::request()->data['id_produit'] ?? 0);
+
+        try {
+            if ($produitId <= 0) throw new \RuntimeException('Produit invalide.');
+            $this->empruntRepo->addLine((int)$commande['id'], $produitId);
+            Flight::redirect(BASE_URL . '/commandes/' . (int)$commande['id'] . '?msg=' . urlencode('Ligne ajoutée. Total recalculé.'));
+        } catch (\Throwable $e) {
+            Flight::redirect(BASE_URL . '/commandes/' . (int)$commande['id'] . '?err=' . urlencode($e->getMessage()));
+        }
+    }
+
+    public function removeLine(string $lineId): void
+    {
+        AuthGuard::requireMinRole('utilisateur');
+        // récupérer la commande via ligne
+        $db = Flight::db();
+        $stmt = $db->prepare('SELECT id_commande FROM commande_ligne WHERE id = :id');
+        $stmt->execute([':id' => (int)$lineId]);
+        $commandeId = (int)($stmt->fetchColumn() ?: 0);
+        if ($commandeId <= 0) { Flight::notFound(); return; }
+        $this->ensureCanAccessCommandeId($commandeId);
+
+        try {
+            $cid = $this->empruntRepo->removeLine((int)$lineId);
+            Flight::redirect(BASE_URL . '/commandes/' . $cid . '?msg=' . urlencode('Ligne supprimée. Total recalculé.'));
+        } catch (\Throwable $e) {
+            Flight::redirect(BASE_URL . '/commandes/' . $commandeId . '?err=' . urlencode($e->getMessage()));
+        }
+    }
+
+    public function updateStatus(string $id): void
+    {
+        AuthGuard::requireMinRole('utilisateur');
+        $commande = $this->ensureCanAccessCommandeId((int)$id);
+        $status = trim((string)(Flight::request()->data['statut'] ?? ''));
+
+        try {
+            if ($status === 'cancelled' && !$this->isManager()) {
+                throw new \RuntimeException('Seul le gestionnaire peut annuler une commande.');
+            }
+            // utilisateur peut modifier seulement ses propres commandes (déjà vérifié) pour validate/deliver
+            $this->empruntRepo->updateStatus((int)$commande['id'], $status);
+            Flight::redirect(BASE_URL . '/commandes/' . (int)$commande['id'] . '?msg=' . urlencode('Statut mis à jour.'));
+        } catch (\Throwable $e) {
+            Flight::redirect(BASE_URL . '/commandes/' . (int)$commande['id'] . '?err=' . urlencode($e->getMessage()));
         }
     }
 
     public function retour(string $id): void
     {
         AuthGuard::requireMinRole('utilisateur');
+        // ownership check via line
+        $db = Flight::db();
+        $stmt = $db->prepare('SELECT id_commande FROM commande_ligne WHERE id = :id');
+        $stmt->execute([':id' => (int)$id]);
+        $commandeId = (int)($stmt->fetchColumn() ?: 0);
+        if ($commandeId <= 0) { Flight::notFound(); return; }
+        $this->ensureCanAccessCommandeId($commandeId);
 
-        $redirect = BASE_URL . '/commandes';
-        $ref = $_SERVER['HTTP_REFERER'] ?? '';
-        if (is_string($ref) && $ref !== '') {
-            $refPath = parse_url($ref, PHP_URL_PATH) ?: '';
-            if (preg_match('#/(commandes|emprunts)/\d+$#', $refPath)) {
-                $redirect = $refPath;
-            }
-        }
-
+        $redirect = BASE_URL . '/commandes/' . $commandeId;
         try {
             $this->empruntRepo->validerRetour((int) $id);
-            $sep = str_contains($redirect, '?') ? '&' : '?';
-            Flight::redirect($redirect . $sep . 'msg=' . urlencode('Retour / clôture enregistré(e).'));
+            Flight::redirect($redirect . '?msg=' . urlencode('Retour / clôture enregistré(e).'));
         } catch (\Throwable $e) {
-            $sep = str_contains($redirect, '?') ? '&' : '?';
-            Flight::redirect($redirect . $sep . 'err=' . urlencode($e->getMessage()));
+            Flight::redirect($redirect . '?err=' . urlencode($e->getMessage()));
         }
     }
 }

@@ -33,20 +33,20 @@ INSERT INTO membre (nom, prenoms, date_naissance, email, password_hash, telephon
     ('Rakoto', 'Nivo', '1998-06-10', 'nivo@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0341111111', 1),
     ('Rasoa', 'Lina', '1995-01-25', 'lina@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0342222222', 2);
 
--- Commande 1 : Toky prend 2 produits le 2026-12-01 (1 clôturé le 2026-12-05, 1 en cours)
-INSERT INTO commande (date_commande, id_membre, nombre_produits) VALUES
-    ('2026-12-01 10:15:00', 1, 2);
+-- Commande 1 : Toky (draft/validated historique) - 2 produits
+INSERT INTO commande (date_commande, id_membre, nombre_produits, statut, total) VALUES
+    ('2026-12-01 10:15:00', 1, 2, 'validated', 3000);
 
-INSERT INTO commande_ligne (id_commande, id_produit, date_retour) VALUES
-    (1, 1, '2026-12-05 14:30:00'),
-    (1, 2, NULL);
+INSERT INTO commande_ligne (id_commande, id_produit, unit_price, quantite, date_retour) VALUES
+    (1, 1, 500, 1, '2026-12-05 14:30:00'),
+    (1, 2, 2500, 1, NULL);
 
--- Commande 2 : Mialy prend 1 produit le 2026-12-06 (en cours)
-INSERT INTO commande (date_commande, id_membre, nombre_produits) VALUES
-    ('2026-12-06 09:00:00', 2, 1);
+-- Commande 2 : Mialy - 1 produit
+INSERT INTO commande (date_commande, id_membre, nombre_produits, statut, total) VALUES
+    ('2026-12-06 09:00:00', 2, 1, 'draft', 800);
 
-INSERT INTO commande_ligne (id_commande, id_produit, date_retour) VALUES
-    (2, 3, NULL);
+INSERT INTO commande_ligne (id_commande, id_produit, unit_price, quantite, date_retour) VALUES
+    (2, 3, 800, 1, NULL);
 
 -- Stock disponible aligné avec les mouvements en cours
 INSERT INTO produit_stock (id_produit, quantite_disponible) VALUES

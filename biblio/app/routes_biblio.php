@@ -30,12 +30,18 @@ Flight::route('GET /emprunts', [EmpruntController::class, 'index']);
 Flight::route('GET /emprunts/create', [EmpruntController::class, 'createForm']);
 Flight::route('GET /emprunts/@id:[0-9]+', [EmpruntController::class, 'show']);
 Flight::route('POST /emprunts', [EmpruntController::class, 'store']);
+Flight::route('POST /emprunts/@id:[0-9]+/status', [EmpruntController::class, 'updateStatus']);
+Flight::route('POST /emprunts/@id:[0-9]+/lines', [EmpruntController::class, 'addLine']);
+Flight::route('POST /emprunts/lines/@lineId:[0-9]+/delete', [EmpruntController::class, 'removeLine']);
 Flight::route('POST /emprunts/retour/@id', [EmpruntController::class, 'retour']);
 // Alias papeterie (compatibilité)
 Flight::route('GET /commandes', [EmpruntController::class, 'index']);
 Flight::route('GET /commandes/create', [EmpruntController::class, 'createForm']);
 Flight::route('GET /commandes/@id:[0-9]+', [EmpruntController::class, 'show']);
 Flight::route('POST /commandes', [EmpruntController::class, 'store']);
+Flight::route('POST /commandes/@id:[0-9]+/status', [EmpruntController::class, 'updateStatus']);
+Flight::route('POST /commandes/@id:[0-9]+/lines', [EmpruntController::class, 'addLine']);
+Flight::route('POST /commandes/lines/@lineId:[0-9]+/delete', [EmpruntController::class, 'removeLine']);
 Flight::route('POST /commandes/retour/@id', [EmpruntController::class, 'retour']);
 
 // 3. Gérant (et Admin supérieur)

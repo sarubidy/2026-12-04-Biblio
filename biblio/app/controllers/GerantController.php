@@ -43,7 +43,7 @@ class GerantController
             if ($titre === '') {
                 throw new \RuntimeException('Le titre est obligatoire.');
             }
-            $this->repo->createLivre($titre, (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 1));
+            $this->repo->createLivre($titre, (float) ($d['prix'] ?? 0), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 1));
             Flight::redirect(BASE_URL . '/gerant/produits?msg=' . urlencode('Livre ajouté.'));
         } catch (\Throwable $e) {
             Flight::redirect(BASE_URL . '/gerant/produits?err=' . urlencode($e->getMessage()));
@@ -56,7 +56,7 @@ class GerantController
         $d = Flight::request()->data;
 
         try {
-            $this->repo->updateLivre((int) $id, trim((string) $d['titre']), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 0));
+            $this->repo->updateLivre((int) $id, trim((string) $d['titre']), (float) ($d['prix'] ?? 0), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 0));
             Flight::redirect(BASE_URL . '/gerant/produits?msg=' . urlencode('Livre modifié.'));
         } catch (\Throwable $e) {
             Flight::redirect(BASE_URL . '/gerant/produits?err=' . urlencode($e->getMessage()));
