@@ -51,7 +51,7 @@
 
     <div class="row g-3 mb-4">
         <div class="col-md-4"><div class="soft-card stat"><div class="label">Membres</div><div class="value"><?= (int)($stats['membres'] ?? 0) ?></div></div></div>
-        <div class="col-md-4"><div class="soft-card stat"><div class="label">Articles / Livres</div><div class="value"><?= (int)($stats['articles'] ?? 0) ?></div></div></div>
+        <div class="col-md-4"><div class="soft-card stat"><div class="label">Articles / Produits</div><div class="value"><?= (int)($stats['articles'] ?? 0) ?></div></div></div>
         <div class="col-md-4"><div class="soft-card stat"><div class="label">Commandes / Emprunts</div><div class="value"><?= (int)($stats['emprunts'] ?? 0) ?></div></div></div>
     </div>
 
@@ -61,15 +61,15 @@
 
     <div class="row g-3">
         <?php if ($role === 'utilisateur'): ?>
-            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/emprunts/create"><div class="action-icon">+</div><div class="action-title">Saisir une commande</div><p class="action-desc">Enregistrer une nouvelle commande / mouvement.</p></a></div>
-            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/emprunts"><div class="action-icon">↻</div><div class="action-title">Voir les mouvements</div><p class="action-desc">Consulter la liste des commandes et retours.</p></a></div>
-            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/livres"><div class="action-icon">▦</div><div class="action-title">Consulter le catalogue</div><p class="action-desc">Voir les articles disponibles.</p></a></div>
+            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/commandes/create"><div class="action-icon">+</div><div class="action-title">Saisir une commande</div><p class="action-desc">Enregistrer une nouvelle commande / mouvement.</p></a></div>
+            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/commandes"><div class="action-icon">↻</div><div class="action-title">Voir les mouvements</div><p class="action-desc">Consulter la liste des commandes et retours.</p></a></div>
+            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/produits"><div class="action-icon">▦</div><div class="action-title">Consulter le catalogue</div><p class="action-desc">Voir les articles disponibles.</p></a></div>
         <?php endif; ?>
 
         <?php if ($role === 'gestionnaire'): ?>
-            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/gerant/livres"><div class="action-icon">▦</div><div class="action-title">Gérer les articles</div><p class="action-desc">Ajouter, modifier ou supprimer des articles.</p></a></div>
+            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/gerant/produits"><div class="action-icon">▦</div><div class="action-title">Gérer les articles</div><p class="action-desc">Ajouter, modifier ou supprimer des articles.</p></a></div>
             <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/gerant/membres"><div class="action-icon">◎</div><div class="action-title">Voir les membres</div><p class="action-desc">Consulter la liste des membres inscrits.</p></a></div>
-            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/emprunts"><div class="action-icon">↻</div><div class="action-title">Suivre les mouvements</div><p class="action-desc">Contrôler les commandes et retours.</p></a></div>
+            <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/commandes"><div class="action-icon">↻</div><div class="action-title">Suivre les mouvements</div><p class="action-desc">Contrôler les commandes et retours.</p></a></div>
             <div class="col-md-4"><a class="soft-card action-card" href="<?= BASE_URL ?>/gestionnaire/rapport"><div class="action-icon">📊</div><div class="action-title">Rapport d'activité</div><p class="action-desc">Voir les indicateurs de stock et d'activité.</p></a></div>
         <?php endif; ?>
 

@@ -8,16 +8,16 @@ class AdminGerantRepository
 {
     public function __construct(private PDO $db) {}
 
-    // --- GÉRANT : CRUD Livres & Liste Membres ---
+    // --- GÉRANT : CRUD Produits & Liste Membres ---
     public function createLivre(string $titre, int $auteurId, int $categorieId, int $stock): void
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare('INSERT INTO livre (titre, id_auteur, id_categorie) VALUES (:t, :a, :c)');
+            $stmt = $this->db->prepare('INSERT INTO produit (nom, id_marque, id_categorie) VALUES (:t, :a, :c)');
             $stmt->execute([':t' => $titre, ':a' => $auteurId, ':c' => $categorieId]);
             $livreId = (int) $this->db->lastInsertId();
 
-            $stDispo = $this->db->prepare('INSERT INTO livre_dispo (id_livre, nombre_livre_disponible) VALUES (:l, :q)');
+            $stDispo = $this->db->prepare('INSERT INTO produit_stock (id_produit, quantite_disponible) VALUES (:l, :q)');
             $stDispo->execute([':l' => $livreId, ':q' => max(0, $stock)]);
             $this->db->commit();
         } catch (\Throwable $e) {
@@ -30,12 +30,12 @@ class AdminGerantRepository
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare('UPDATE livre SET titre = :t, id_auteur = :a, id_categorie = :c WHERE id = :id');
+            $stmt = $this->db->prepare('UPDATE produit SET nom = :t, id_marque = :a, id_categorie = :c WHERE id = :id');
             $stmt->execute([':t' => $titre, ':a' => $auteurId, ':c' => $categorieId, ':id' => $id]);
 
             $stDispo = $this->db->prepare('
-                INSERT INTO livre_dispo (id_livre, nombre_livre_disponible) VALUES (:id, :q)
-                ON CONFLICT(id_livre) DO UPDATE SET nombre_livre_disponible = excluded.nombre_livre_disponible
+                INSERT INTO produit_stock (id_produit, quantite_disponible) VALUES (:id, :q)
+                ON CONFLICT(id_produit) DO UPDATE SET quantite_disponible = excluded.quantite_disponible
             ');
             $stDispo->execute([':id' => $id, ':q' => max(0, $stock)]);
             $this->db->commit();
@@ -47,7 +47,7 @@ class AdminGerantRepository
 
     public function deleteLivre(int $id): void
     {
-        $stmt = $this->db->prepare('DELETE FROM livre WHERE id = :id');
+        $stmt = $this->db->prepare('DELETE FROM produit WHERE id = :id');
         $stmt->execute([':id' => $id]);
     }
 
@@ -70,14 +70,51 @@ class AdminGerantRepository
         return $stmt->fetchAll();
     }
 
+    // --- CATEGORIES (Produits/Catégories) ---
+    public function getCategories(): array
+    {
+        return $this->db->query('
+            SELECT c.id, c.libelle, COUNT(p.id) AS nb_livres
+            FROM categorie c
+            LEFT JOIN produit p ON p.id_categorie = c.id
+            GROUP BY c.id, c.libelle
+            ORDER BY c.libelle ASC
+        ')->fetchAll();
+    }
+
+    public function createCategory(string $libelle): void
+    {
+        $stmt = $this->db->prepare('INSERT INTO categorie (libelle) VALUES (:libelle)');
+        $stmt->execute([':libelle' => trim($libelle)]);
+    }
+
+    public function updateCategory(int $id, string $libelle): void
+    {
+        $stmt = $this->db->prepare('UPDATE categorie SET libelle = :libelle WHERE id = :id');
+        $stmt->execute([':libelle' => trim($libelle), ':id' => $id]);
+    }
+
+    public function countLivresInCategory(int $id): int
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM produit WHERE id_categorie = :id');
+        $stmt->execute([':id' => $id]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function deleteCategory(int $id): void
+    {
+        $stmt = $this->db->prepare('DELETE FROM categorie WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+    }
+
     // --- ADMIN : Dashboard, Rôles & Staff (gérant / bibliothécaire) ---
     public function getDashboardMetrics(): array
     {
         return [
-            'total_livres' => (int) $this->db->query('SELECT COUNT(*) FROM livre')->fetchColumn(),
-            'exemplaires_dispo' => (int) $this->db->query('SELECT COALESCE(SUM(nombre_livre_disponible), 0) FROM livre_dispo')->fetchColumn(),
-            'emprunts_en_cours' => (int) $this->db->query('SELECT COUNT(*) FROM emprunt_fille WHERE date_retour IS NULL')->fetchColumn(),
-            'emprunts_rendus' => (int) $this->db->query('SELECT COUNT(*) FROM emprunt_fille WHERE date_retour IS NOT NULL')->fetchColumn(),
+            'total_livres' => (int) $this->db->query('SELECT COUNT(*) FROM produit')->fetchColumn(),
+            'exemplaires_dispo' => (int) $this->db->query('SELECT COALESCE(SUM(quantite_disponible), 0) FROM produit_stock')->fetchColumn(),
+            'emprunts_en_cours' => (int) $this->db->query('SELECT COUNT(*) FROM commande_ligne WHERE date_retour IS NULL')->fetchColumn(),
+            'emprunts_rendus' => (int) $this->db->query('SELECT COUNT(*) FROM commande_ligne WHERE date_retour IS NOT NULL')->fetchColumn(),
             'total_membres' => (int) $this->db->query('SELECT COUNT(*) FROM membre')->fetchColumn(),
             'par_role' => $this->db->query('
                 SELECT r.nom, COUNT(m.id) AS total

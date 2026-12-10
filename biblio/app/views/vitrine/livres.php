@@ -2,17 +2,17 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Catalogue des livres</title>
+    <title>Catalogue des produits</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
 </head>
 <body class="bg-light">
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
 <div class="container pb-5">
-    <h2 class="mb-3">Catalogue des livres</h2>
+    <h2 class="mb-3">Catalogue des produits</h2>
 
-    <form method="GET" action="<?= BASE_URL ?>/livres" class="row g-2 mb-3">
+    <form method="GET" action="<?= BASE_URL ?>/produits" class="row g-2 mb-3">
         <div class="col-md-4">
-            <input type="text" name="q" class="form-control" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Titre ou auteur...">
+            <input type="text" name="q" class="form-control" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Nom du produit ou marque...">
         </div>
         <div class="col-md-3">
             <select name="categorie" class="form-select">
@@ -24,7 +24,7 @@
         </div>
         <div class="col-md-3">
             <select name="auteur" class="form-select">
-                <option value="">Tous auteurs</option>
+                <option value="">Toutes marques / fournisseurs</option>
                 <?php foreach ($auteurs as $a): ?>
                     <option value="<?= $a['id'] ?>" <?= (int)$filters['auteur'] === (int)$a['id'] ? 'selected' : '' ?>><?= htmlspecialchars(trim($a['nom'] . ' ' . $a['prenoms'])) ?></option>
                 <?php endforeach; ?>
@@ -32,21 +32,21 @@
         </div>
         <div class="col-md-2 d-flex gap-1">
             <button class="btn btn-primary w-100" type="submit">Filtrer</button>
-            <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/livres">Reset</a>
+            <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/produits">Reset</a>
         </div>
     </form>
 
     <?php if (empty($pagination['items'])): ?>
-        <div class="alert alert-warning">Aucun livre ne correspond à votre recherche.</div>
+        <div class="alert alert-warning">Aucun produit ne correspond à votre recherche.</div>
     <?php else: ?>
         <div class="table-responsive bg-white rounded shadow-sm">
             <table class="table table-hover mb-0">
                 <thead class="table-dark">
                     <tr>
-                        <th><a class="text-white" href="<?= BASE_URL ?>/livres?<?= http_build_query(array_merge($filters, ['sort' => 'titre', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Titre</a></th>
-                        <th><a class="text-white" href="<?= BASE_URL ?>/livres?<?= http_build_query(array_merge($filters, ['sort' => 'auteur', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Auteur</a></th>
-                        <th><a class="text-white" href="<?= BASE_URL ?>/livres?<?= http_build_query(array_merge($filters, ['sort' => 'categorie', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Catégorie</a></th>
-                        <th><a class="text-white" href="<?= BASE_URL ?>/livres?<?= http_build_query(array_merge($filters, ['sort' => 'dispo', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Dispo</a></th>
+                        <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'titre', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Produit</a></th>
+                        <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'auteur', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Marque / Fournisseur</a></th>
+                        <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'categorie', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Catégorie</a></th>
+                        <th><a class="text-white" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['sort' => 'dispo', 'dir' => $filters['dir'] === 'ASC' ? 'DESC' : 'ASC'])) ?>">Dispo</a></th>
                         <th></th>
                     </tr>
                 </thead>
@@ -57,7 +57,7 @@
                             <td><?= htmlspecialchars(trim($l['auteur_nom'] . ' ' . $l['auteur_prenoms'])) ?></td>
                             <td><?= htmlspecialchars($l['categorie']) ?></td>
                             <td><span class="badge <?= $l['disponible'] > 0 ? 'bg-success' : 'bg-danger' ?>"><?= (int) $l['disponible'] ?></span></td>
-                            <td><a href="<?= BASE_URL ?>/livres/<?= (int) $l['id'] ?>" class="btn btn-sm btn-outline-primary">Détail</a></td>
+                            <td><a href="<?= BASE_URL ?>/produits/<?= (int) $l['id'] ?>" class="btn btn-sm btn-outline-primary">Détail</a></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -65,13 +65,13 @@
         </div>
 
         <nav class="mt-3 d-flex justify-content-between align-items-center">
-            <span>Page <?= $pagination['page'] ?> / <?= $pagination['totalPages'] ?> (<?= $pagination['total'] ?> livres)</span>
+            <span>Page <?= $pagination['page'] ?> / <?= $pagination['totalPages'] ?> (<?= $pagination['total'] ?> produits)</span>
             <div class="btn-group">
                 <?php if ($pagination['page'] > 1): ?>
-                    <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/livres?<?= http_build_query(array_merge($filters, ['page' => $pagination['page'] - 1])) ?>">Précédent</a>
+                    <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['page' => $pagination['page'] - 1])) ?>">Précédent</a>
                 <?php endif; ?>
                 <?php if ($pagination['page'] < $pagination['totalPages']): ?>
-                    <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/livres?<?= http_build_query(array_merge($filters, ['page' => $pagination['page'] + 1])) ?>">Suivant</a>
+                    <a class="btn btn-outline-primary btn-sm" href="<?= BASE_URL ?>/produits?<?= http_build_query(array_merge($filters, ['page' => $pagination['page'] + 1])) ?>">Suivant</a>
                 <?php endif; ?>
             </div>
         </nav>

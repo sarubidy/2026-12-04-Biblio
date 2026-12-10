@@ -1,16 +1,16 @@
 <!-- app/views/livres/show.php -->
-<p><a href="<?= $baseUrl ?>/livres">← Retour à la liste</a></p>
+<p><a href="<?= $baseUrl ?>/produits">← Retour à la liste</a></p>
 
-<h1><?= htmlspecialchars($livre['titre']) ?></h1>
+<h1><?= htmlspecialchars($produit['titre']) ?></h1>
 <ul>
-    <li><strong>Auteur :</strong> <?= htmlspecialchars(trim($livre['auteur_nom'] . ' ' . $livre['auteur_prenoms'])) ?></li>
-    <li><strong>Catégorie :</strong> <?= htmlspecialchars($livre['categorie']) ?></li>
-    <li><strong>Exemplaires disponibles :</strong> <?= (int) $livre['disponible'] ?></li>
+    <li><strong>Auteur :</strong> <?= htmlspecialchars(trim($produit['auteur_nom'] . ' ' . $produit['auteur_prenoms'])) ?></li>
+    <li><strong>Catégorie :</strong> <?= htmlspecialchars($produit['categorie']) ?></li>
+    <li><strong>Exemplaires disponibles :</strong> <?= (int) $produit['disponible'] ?></li>
 </ul>
 
 <h2>Historique des emprunts</h2>
-<?php if (empty($livre['emprunts'])): ?>
-    <p>Aucun emprunt enregistré pour ce livre.</p>
+<?php if (empty($produit['emprunts'])): ?>
+    <p>Aucun emprunt enregistré pour ce produit.</p>
 <?php else: ?>
     <table border="1" cellpadding="6">
         <thead>
@@ -22,7 +22,7 @@
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($livre['emprunts'] as $emp): ?>
+            <?php foreach ($produit['emprunts'] as $emp): ?>
                 <tr>
                     <td><?= htmlspecialchars(trim($emp['membre_nom'] . ' ' . $emp['membre_prenoms'])) ?></td>
                     <td><?= htmlspecialchars($emp['date_emprunt']) ?></td>

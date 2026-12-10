@@ -25,13 +25,13 @@ class LivreRepository
         int $perPage = 10
     ): array {
         $allowedSort = [
-            'titre' => 'l.titre',
+            'titre' => 'p.nom',
             'auteur' => 'a.nom',
             'categorie' => 'c.libelle',
-            'dispo' => 'ld.nombre_livre_disponible',
+            'dispo' => 'ps.quantite_disponible',
         ];
 
-        $orderBy = $allowedSort[$sort] ?? 'l.titre';
+        $orderBy = $allowedSort[$sort] ?? 'p.nom';
         $orderDir = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
         $page = max(1, $page);
         $perPage = max(1, min(50, $perPage));
@@ -41,12 +41,12 @@ class LivreRepository
         $params = [];
 
         if ($search !== '') {
-            $where[] = '(l.titre LIKE :search OR a.nom LIKE :search OR a.prenoms LIKE :search)';
+            $where[] = '(p.nom LIKE :search OR a.nom LIKE :search OR a.prenoms LIKE :search)';
             $params[':search'] = '%' . $search . '%';
         }
 
         if ($categorieId !== null && $categorieId > 0) {
-            $where[] = 'l.id_categorie = :categorie_id';
+            $where[] = 'p.id_categorie = :categorie_id';
             $params[':categorie_id'] = $categorieId;
         }
 
@@ -55,10 +55,10 @@ class LivreRepository
         // Comptage total pour la pagination
         $countSql = "
             SELECT COUNT(*)
-            FROM livre l
-            INNER JOIN auteur a ON a.id = l.id_auteur
-            INNER JOIN categorie c ON c.id = l.id_categorie
-            LEFT JOIN livre_dispo ld ON ld.id_livre = l.id
+            FROM produit p
+            INNER JOIN marque a ON a.id = p.id_marque
+            INNER JOIN categorie c ON c.id = p.id_categorie
+            LEFT JOIN produit_stock ps ON ps.id_produit = p.id
             $whereSql
         ";
         $countStmt = $this->db->prepare($countSql);
@@ -68,18 +68,18 @@ class LivreRepository
         // Requête principale (évite le N+1)
         $sql = "
             SELECT
-                l.id,
-                l.titre,
+                p.id,
+                p.nom AS titre,
                 a.nom AS auteur_nom,
                 a.prenoms AS auteur_prenoms,
                 c.libelle AS categorie,
-                COALESCE(ld.nombre_livre_disponible, 0) AS disponible
-            FROM livre l
-            INNER JOIN auteur a ON a.id = l.id_auteur
-            INNER JOIN categorie c ON c.id = l.id_categorie
-            LEFT JOIN livre_dispo ld ON ld.id_livre = l.id
+                COALESCE(ps.quantite_disponible, 0) AS disponible
+            FROM produit p
+            INNER JOIN marque a ON a.id = p.id_marque
+            INNER JOIN categorie c ON c.id = p.id_categorie
+            LEFT JOIN produit_stock ps ON ps.id_produit = p.id
             $whereSql
-            ORDER BY $orderBy $orderDir, l.id ASC
+            ORDER BY $orderBy $orderDir, p.id ASC
             LIMIT :limit OFFSET :offset
         ";
 
@@ -104,20 +104,20 @@ class LivreRepository
     {
         $sql = "
             SELECT
-                l.id,
-                l.titre,
-                l.id_auteur,
+                p.id,
+                p.nom AS titre,
+                l.id_marque,
                 l.id_categorie,
                 a.nom AS auteur_nom,
                 a.prenoms AS auteur_prenoms,
                 a.date_naissance AS auteur_naissance,
                 c.libelle AS categorie,
-                COALESCE(ld.nombre_livre_disponible, 0) AS disponible
-            FROM livre l
-            INNER JOIN auteur a ON a.id = l.id_auteur
-            INNER JOIN categorie c ON c.id = l.id_categorie
-            LEFT JOIN livre_dispo ld ON ld.id_livre = l.id
-            WHERE l.id = :id
+                COALESCE(ps.quantite_disponible, 0) AS disponible
+            FROM produit p
+            INNER JOIN marque a ON a.id = p.id_marque
+            INNER JOIN categorie c ON c.id = p.id_categorie
+            LEFT JOIN produit_stock ps ON ps.id_produit = p.id
+            WHERE p.id = :id
         ";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':id' => $id]);
