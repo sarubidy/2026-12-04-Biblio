@@ -31,10 +31,15 @@
                         <td><?= htmlspecialchars($produit['categorie']) ?></td>
                         <td><?= (int) $produit['disponible'] ?></td>
                         <td><?= htmlspecialchars($produit['deleted_at']) ?></td>
-                        <td>
+                        <td class="d-flex gap-2">
                             <form method="POST" action="<?= BASE_URL ?>/gerant/produits/<?= (int) $produit['id'] ?>/restaurer">
                                 <button type="submit" class="btn btn-sm btn-success">Restaurer</button>
                             </form>
+                            <?php if (($user['role'] ?? '') === 'administrateur'): ?>
+                                <form method="POST" action="<?= BASE_URL ?>/gerant/produits/<?= (int) $produit['id'] ?>/supprimer-definitivement" onsubmit="return confirm('Suppression définitive : le produit et son historique de mouvements seront supprimés. Continuer ?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">Supprimer définitivement</button>
+                                </form>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

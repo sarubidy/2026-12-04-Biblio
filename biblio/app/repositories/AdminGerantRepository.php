@@ -73,6 +73,13 @@ class AdminGerantRepository
         return $stmt->rowCount() > 0;
     }
 
+    public function permanentlyDeleteLivre(int $id): bool
+    {
+        $stmt = $this->db->prepare('DELETE FROM produit WHERE id = :id AND deleted_at IS NOT NULL');
+        $stmt->execute([':id' => $id]);
+        return $stmt->rowCount() > 0;
+    }
+
     public function getAllMembres(?string $roleFilter = null): array
     {
         $sql = "

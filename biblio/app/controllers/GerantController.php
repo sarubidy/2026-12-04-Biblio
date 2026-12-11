@@ -138,6 +138,17 @@ class GerantController
         Flight::redirect(BASE_URL . '/gerant/corbeille?' . $param . '=' . urlencode($message));
     }
 
+    public function supprimerDefinitivementLivre(string $id): void
+    {
+        AuthGuard::requireMinRole('administrateur');
+        $supprime = $this->repo->permanentlyDeleteLivre((int) $id);
+        $param = $supprime ? 'msg' : 'err';
+        $message = $supprime
+            ? 'Produit supprimé définitivement.'
+            : 'Ce produit n’est pas dans la corbeille.';
+        Flight::redirect(BASE_URL . '/gerant/corbeille?' . $param . '=' . urlencode($message));
+    }
+
     public function membres(): void
     {
         AuthGuard::requireMinRole('gestionnaire');

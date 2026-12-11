@@ -50,6 +50,7 @@ Flight::route('POST /gerant/produits/@id/update', [GerantController::class, 'upd
 Flight::route('POST /gerant/produits/@id/delete', [GerantController::class, 'deleteLivre']);
 Flight::route('GET /gerant/corbeille', [GerantController::class, 'corbeille']);
 Flight::route('POST /gerant/produits/@id/restaurer', [GerantController::class, 'restaurerLivre']);
+Flight::route('POST /gerant/produits/@id/supprimer-definitivement', [GerantController::class, 'supprimerDefinitivementLivre']);
 
 Flight::route('GET /gerant/categories', [GerantController::class, 'categories']);
 Flight::route('POST /gerant/categories', [GerantController::class, 'storeCategory']);
