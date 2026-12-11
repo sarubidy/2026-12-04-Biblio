@@ -14,6 +14,7 @@
     </div>
     <?php if (!empty($flash)): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
     <?php if (!empty($error)): ?><div class="alert alert-danger"><?= htmlspecialchars($error) ?></div><?php endif; ?>
+    <div class="alert alert-secondary">Restaurer remet le produit en service sans modifier son stock ni son historique de mouvements. La restauration n'est possible que si sa marque et sa catégorie existent toujours.</div>
 
     <?php if (!$produits): ?>
         <div class="alert alert-info">La corbeille est vide.</div>
@@ -47,6 +48,30 @@
             </table>
         </div>
     <?php endif; ?>
+
+    <section class="mt-5">
+        <h3>Journal de la corbeille</h3>
+        <p class="text-muted">Les 100 dernières restaurations et suppressions définitives.</p>
+        <?php if (empty($journal)): ?>
+            <div class="alert alert-light border">Aucune action enregistrée.</div>
+        <?php else: ?>
+            <div class="table-responsive bg-white">
+                <table class="table table-sm table-striped table-bordered align-middle mb-0">
+                    <thead class="table-light"><tr><th>Date</th><th>Action</th><th>Produit</th><th>Administrateur</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($journal as $evenement): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($evenement['date_action']) ?></td>
+                            <td><?= $evenement['action'] === 'restauration' ? 'Restauration' : 'Suppression définitive' ?></td>
+                            <td><?= htmlspecialchars($evenement['produit_nom']) ?><?php if ($evenement['produit_id'] !== null): ?> <span class="text-muted">(#<?= (int) $evenement['produit_id'] ?>)</span><?php endif; ?></td>
+                            <td><?= htmlspecialchars($evenement['acteur_nom']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
 </main>
 <script src="<?= BASE_URL ?>/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
 </body>

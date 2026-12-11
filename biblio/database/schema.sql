@@ -64,3 +64,17 @@ CREATE TABLE IF NOT EXISTS produit_stock (
     quantite_disponible INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (id_produit) REFERENCES produit(id) ON DELETE CASCADE
 );
+
+-- Journal d'audit indépendant des produits afin de conserver les événements
+-- même après leur suppression définitive.
+CREATE TABLE IF NOT EXISTS corbeille_journal (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    produit_id INTEGER,
+    produit_nom VARCHAR(150) NOT NULL,
+    action VARCHAR(30) NOT NULL CHECK (action IN ('restauration', 'suppression_definitive')),
+    acteur_id INTEGER,
+    acteur_nom VARCHAR(150) NOT NULL,
+    date_action DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_corbeille_journal_date ON corbeille_journal(date_action DESC);

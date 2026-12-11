@@ -124,6 +124,7 @@ class GerantController
         Flight::render('gerant/corbeille', [
             'user' => AuthGuard::currentUser(),
             'produits' => $this->repo->getDeletedProduits(),
+            'journal' => $this->repo->getCorbeilleJournal(),
             'flash' => Flight::request()->query['msg'] ?? '',
             'error' => Flight::request()->query['err'] ?? '',
         ]);
@@ -132,7 +133,9 @@ class GerantController
     public function restaurerLivre(string $id): void
     {
         AuthGuard::requireMinRole('gestionnaire');
-        $restaure = $this->repo->restoreLivre((int) $id);
+        $user = AuthGuard::currentUser() ?? [];
+        $actorName = trim(($user['nom'] ?? '') . ' ' . ($user['prenoms'] ?? '')) ?: ($user['email'] ?? 'Administrateur');
+        $restaure = $this->repo->restoreLivre((int) $id, isset($user['id']) ? (int) $user['id'] : null, $actorName);
         $param = $restaure ? 'msg' : 'err';
         $message = $restaure ? 'Produit restauré.' : 'Ce produit n’est pas dans la corbeille.';
         Flight::redirect(BASE_URL . '/gerant/corbeille?' . $param . '=' . urlencode($message));
@@ -141,7 +144,9 @@ class GerantController
     public function supprimerDefinitivementLivre(string $id): void
     {
         AuthGuard::requireMinRole('administrateur');
-        $supprime = $this->repo->permanentlyDeleteLivre((int) $id);
+        $user = AuthGuard::currentUser() ?? [];
+        $actorName = trim(($user['nom'] ?? '') . ' ' . ($user['prenoms'] ?? '')) ?: ($user['email'] ?? 'Administrateur');
+        $supprime = $this->repo->permanentlyDeleteLivre((int) $id, isset($user['id']) ? (int) $user['id'] : null, $actorName);
         $param = $supprime ? 'msg' : 'err';
         $message = $supprime
             ? 'Produit supprimé définitivement.'

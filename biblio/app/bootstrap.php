@@ -28,6 +28,17 @@ Flight::register('db', 'PDO', [
         $pdo->exec('ALTER TABLE produit ADD COLUMN deleted_at DATETIME NULL DEFAULT NULL');
     }
 
+    $pdo->exec("CREATE TABLE IF NOT EXISTS corbeille_journal (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        produit_id INTEGER,
+        produit_nom VARCHAR(150) NOT NULL,
+        action VARCHAR(30) NOT NULL CHECK (action IN ('restauration', 'suppression_definitive')),
+        acteur_id INTEGER,
+        acteur_nom VARCHAR(150) NOT NULL,
+        date_action DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_corbeille_journal_date ON corbeille_journal(date_action DESC)');
+
 });
 
 Flight::set('flight.views.path', __DIR__ . '/views');

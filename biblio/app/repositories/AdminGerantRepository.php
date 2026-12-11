@@ -66,18 +66,80 @@ class AdminGerantRepository
         ')->fetchAll();
     }
 
-    public function restoreLivre(int $id): bool
+    public function restoreLivre(int $id, ?int $actorId, string $actorName): bool
     {
-        $stmt = $this->db->prepare('UPDATE produit SET deleted_at = NULL WHERE id = :id AND deleted_at IS NOT NULL');
-        $stmt->execute([':id' => $id]);
-        return $stmt->rowCount() > 0;
+        $this->db->beginTransaction();
+        try {
+            // La restauration ne réactive que le produit : stock et historique
+            // des mouvements restent tels quels. Les références doivent exister.
+            $stmt = $this->db->prepare('
+                SELECT p.nom FROM produit p
+                INNER JOIN marque m ON m.id = p.id_marque
+                INNER JOIN categorie c ON c.id = p.id_categorie
+                WHERE p.id = :id AND p.deleted_at IS NOT NULL
+            ');
+            $stmt->execute([':id' => $id]);
+            $nom = $stmt->fetchColumn();
+            if ($nom === false) {
+                $this->db->commit();
+                return false;
+            }
+
+            $restore = $this->db->prepare('UPDATE produit SET deleted_at = NULL WHERE id = :id AND deleted_at IS NOT NULL');
+            $restore->execute([':id' => $id]);
+            $this->journaliserCorbeille($id, (string) $nom, 'restauration', $actorId, $actorName);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
-    public function permanentlyDeleteLivre(int $id): bool
+    public function permanentlyDeleteLivre(int $id, ?int $actorId, string $actorName): bool
     {
-        $stmt = $this->db->prepare('DELETE FROM produit WHERE id = :id AND deleted_at IS NOT NULL');
-        $stmt->execute([':id' => $id]);
-        return $stmt->rowCount() > 0;
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare('SELECT nom FROM produit WHERE id = :id AND deleted_at IS NOT NULL');
+            $stmt->execute([':id' => $id]);
+            $nom = $stmt->fetchColumn();
+            if ($nom === false) {
+                $this->db->commit();
+                return false;
+            }
+
+            $delete = $this->db->prepare('DELETE FROM produit WHERE id = :id AND deleted_at IS NOT NULL');
+            $delete->execute([':id' => $id]);
+            $this->journaliserCorbeille($id, (string) $nom, 'suppression_definitive', $actorId, $actorName);
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    private function journaliserCorbeille(int $produitId, string $produitNom, string $action, ?int $actorId, string $actorName): void
+    {
+        $stmt = $this->db->prepare('
+            INSERT INTO corbeille_journal (produit_id, produit_nom, action, acteur_id, acteur_nom)
+            VALUES (:produit_id, :produit_nom, :action, :acteur_id, :acteur_nom)
+        ');
+        $stmt->execute([
+            ':produit_id' => $produitId,
+            ':produit_nom' => $produitNom,
+            ':action' => $action,
+            ':acteur_id' => $actorId,
+            ':acteur_nom' => $actorName,
+        ]);
+    }
+
+    public function getCorbeilleJournal(int $limit = 100): array
+    {
+        $stmt = $this->db->prepare('SELECT produit_id, produit_nom, action, acteur_nom, date_action FROM corbeille_journal ORDER BY id DESC LIMIT :limit');
+        $stmt->bindValue(':limit', max(1, min(500, $limit)), PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 
     public function getAllMembres(?string $roleFilter = null): array
