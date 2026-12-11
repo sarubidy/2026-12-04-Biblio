@@ -47,8 +47,30 @@ class AdminGerantRepository
 
     public function deleteLivre(int $id): void
     {
-        $stmt = $this->db->prepare('DELETE FROM produit WHERE id = :id');
+        $stmt = $this->db->prepare('UPDATE produit SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND deleted_at IS NULL');
         $stmt->execute([':id' => $id]);
+    }
+
+    public function getDeletedProduits(): array
+    {
+        return $this->db->query('
+            SELECT p.id, p.nom, p.prix_achat, p.prix_vente, p.deleted_at,
+                   m.nom AS marque, c.libelle AS categorie,
+                   COALESCE(ps.quantite_disponible, 0) AS disponible
+            FROM produit p
+            INNER JOIN marque m ON m.id = p.id_marque
+            INNER JOIN categorie c ON c.id = p.id_categorie
+            LEFT JOIN produit_stock ps ON ps.id_produit = p.id
+            WHERE p.deleted_at IS NOT NULL
+            ORDER BY p.deleted_at DESC, p.id DESC
+        ')->fetchAll();
+    }
+
+    public function restoreLivre(int $id): bool
+    {
+        $stmt = $this->db->prepare('UPDATE produit SET deleted_at = NULL WHERE id = :id AND deleted_at IS NOT NULL');
+        $stmt->execute([':id' => $id]);
+        return $stmt->rowCount() > 0;
     }
 
     public function getAllMembres(?string $roleFilter = null): array
@@ -76,7 +98,7 @@ class AdminGerantRepository
         return $this->db->query('
             SELECT c.id, c.libelle, COUNT(p.id) AS nb_livres
             FROM categorie c
-            LEFT JOIN produit p ON p.id_categorie = c.id
+            LEFT JOIN produit p ON p.id_categorie = c.id AND p.deleted_at IS NULL
             GROUP BY c.id, c.libelle
             ORDER BY c.libelle ASC
         ')->fetchAll();
@@ -96,6 +118,7 @@ class AdminGerantRepository
 
     public function countLivresInCategory(int $id): int
     {
+        // Les produits supprimés logiquement référencent toujours la catégorie (FK).
         $stmt = $this->db->prepare('SELECT COUNT(*) FROM produit WHERE id_categorie = :id');
         $stmt->execute([':id' => $id]);
         return (int) $stmt->fetchColumn();
@@ -117,10 +140,11 @@ class AdminGerantRepository
                 COALESCE(SUM(COALESCE(ps.quantite_disponible, 0) * (p.prix_vente - p.prix_achat)), 0) AS marge_potentielle
             FROM produit p
             LEFT JOIN produit_stock ps ON ps.id_produit = p.id
+            WHERE p.deleted_at IS NULL
         ')->fetch();
         return [
-            'total_livres' => (int) $this->db->query('SELECT COUNT(*) FROM produit')->fetchColumn(),
-            'exemplaires_dispo' => (int) $this->db->query('SELECT COALESCE(SUM(quantite_disponible), 0) FROM produit_stock')->fetchColumn(),
+            'total_livres' => (int) $this->db->query('SELECT COUNT(*) FROM produit WHERE deleted_at IS NULL')->fetchColumn(),
+            'exemplaires_dispo' => (int) $this->db->query('SELECT COALESCE(SUM(ps.quantite_disponible), 0) FROM produit_stock ps INNER JOIN produit p ON p.id = ps.id_produit WHERE p.deleted_at IS NULL')->fetchColumn(),
             'emprunts_en_cours' => (int) $this->db->query('SELECT COUNT(*) FROM commande_ligne WHERE date_retour IS NULL')->fetchColumn(),
             'emprunts_rendus' => (int) $this->db->query('SELECT COUNT(*) FROM commande_ligne WHERE date_retour IS NOT NULL')->fetchColumn(),
             'total_membres' => (int) $this->db->query('SELECT COUNT(*) FROM membre')->fetchColumn(),

@@ -7,6 +7,7 @@
 </head>
 <body class="bg-light">
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
+<div class="container pt-3 text-end"><a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/gerant/corbeille">Corbeille</a></div>
 <div class="container pb-5">
     <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
         <h2 class="mb-0">Gestion des produits / livres (Gérant)</h2>
@@ -135,7 +136,7 @@
                     </form>
                             <form method="POST" action="<?= BASE_URL ?>/gerant/produits/<?= $l['id'] ?>/delete" onsubmit="return confirm('Supprimer ce produit ?');">
                                 <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
-                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                <button type="submit" class="btn btn-sm btn-danger">Corbeille</button>
                             </form>
                         </td>
                 </tr>

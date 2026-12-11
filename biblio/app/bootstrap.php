@@ -24,6 +24,9 @@ Flight::register('db', 'PDO', [
     if (!in_array('prix_vente', $columns, true)) {
         $pdo->exec('ALTER TABLE produit ADD COLUMN prix_vente DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (prix_vente >= 0)');
     }
+    if (!in_array('deleted_at', $columns, true)) {
+        $pdo->exec('ALTER TABLE produit ADD COLUMN deleted_at DATETIME NULL DEFAULT NULL');
+    }
 
 });
 

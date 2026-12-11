@@ -107,7 +107,12 @@ class EmpruntRepository
 
         $this->db->beginTransaction();
         try {
-            $checkStock = $this->db->prepare('SELECT quantite_disponible FROM produit_stock WHERE id_produit = :id');
+            $checkStock = $this->db->prepare('
+                SELECT ps.quantite_disponible
+                FROM produit_stock ps
+                INNER JOIN produit p ON p.id = ps.id_produit
+                WHERE ps.id_produit = :id AND p.deleted_at IS NULL
+            ');
             foreach ($livreIds as $lid) {
                 $checkStock->execute([':id' => $lid]);
                 $dispo = (int) $checkStock->fetchColumn();

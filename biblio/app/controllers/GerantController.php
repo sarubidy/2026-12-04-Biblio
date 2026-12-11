@@ -115,7 +115,27 @@ class GerantController
     {
         AuthGuard::requireMinRole('gestionnaire');
         $this->repo->deleteLivre((int) $id);
-        Flight::redirect($this->listUrl('msg', 'Livre supprimé.'));
+        Flight::redirect($this->listUrl('msg', 'Produit placé dans la corbeille.'));
+    }
+
+    public function corbeille(): void
+    {
+        AuthGuard::requireMinRole('gestionnaire');
+        Flight::render('gerant/corbeille', [
+            'user' => AuthGuard::currentUser(),
+            'produits' => $this->repo->getDeletedProduits(),
+            'flash' => Flight::request()->query['msg'] ?? '',
+            'error' => Flight::request()->query['err'] ?? '',
+        ]);
+    }
+
+    public function restaurerLivre(string $id): void
+    {
+        AuthGuard::requireMinRole('gestionnaire');
+        $restaure = $this->repo->restoreLivre((int) $id);
+        $param = $restaure ? 'msg' : 'err';
+        $message = $restaure ? 'Produit restauré.' : 'Ce produit n’est pas dans la corbeille.';
+        Flight::redirect(BASE_URL . '/gerant/corbeille?' . $param . '=' . urlencode($message));
     }
 
     public function membres(): void

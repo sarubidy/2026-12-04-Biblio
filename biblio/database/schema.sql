@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS produit (
     nom VARCHAR(150) NOT NULL,
     prix_achat DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (prix_achat >= 0),
     prix_vente DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (prix_vente >= 0),
+    deleted_at DATETIME NULL DEFAULT NULL,
     id_marque INTEGER NOT NULL,
     id_categorie INTEGER NOT NULL,
     FOREIGN KEY (id_marque) REFERENCES marque(id) ON DELETE CASCADE,
