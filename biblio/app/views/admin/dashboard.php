@@ -9,6 +9,8 @@
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
 <div class="container pb-5">
     <h2 class="mb-4">Dashboard Administrateur</h2>
+    <?php if (!empty($flash)): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
+    <?php if (!empty($error)): ?><div class="alert alert-danger"><?= htmlspecialchars($error) ?></div><?php endif; ?>
 
     <div class="row g-3 mb-4">
         <div class="col-md-3"><div class="card p-3 border-primary"><h5>Produits</h5><h2><?= $metrics['total_livres'] ?></h2></div></div>
@@ -24,6 +26,44 @@
         <div class="col-md-4"><div class="card p-3 border-success"><h6>Marge potentielle du stock disponible</h6><h3><?= number_format($metrics['marge_potentielle'], 2, ',', ' ') ?> Ar</h3></div></div>
     </div>
     <p class="text-muted small">La marge potentielle correspond à (prix de vente − prix d'achat) × stock disponible. Elle ne représente pas des gains encaissés : les commandes actuelles sont des emprunts/sorties de stock.</p>
+
+    <section class="card p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+            <div>
+                <h4 class="mb-1">Alerte de stock bas</h4>
+                <p class="text-muted mb-0">Alerte quand le stock disponible est inférieur ou égal au seuil.</p>
+            </div>
+            <form method="POST" action="<?= BASE_URL ?>/admin/dashboard/seuil-stock-bas" class="d-flex gap-2 align-items-end">
+                <div>
+                    <label for="seuil_stock_bas" class="form-label">Seuil (unités)</label>
+                    <input id="seuil_stock_bas" name="seuil_stock_bas" type="number" class="form-control" min="1" max="100000" step="1" value="<?= (int) $seuilStockBas ?>" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </form>
+        </div>
+        <?php if (!$produitsStockBas): ?>
+            <div class="alert alert-success mb-0">Aucun produit n'atteint le seuil de stock bas.</div>
+        <?php else: ?>
+            <div class="alert alert-warning mb-3" role="alert">
+                <strong><?= count($produitsStockBas) ?> produit<?= count($produitsStockBas) > 1 ? 's' : '' ?> à surveiller</strong>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0">
+                    <thead class="table-light"><tr><th>Produit</th><th>Marque</th><th>Catégorie</th><th>Stock disponible</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($produitsStockBas as $produit): ?>
+                        <tr>
+                            <td><?= htmlspecialchars($produit['nom']) ?></td>
+                            <td><?= htmlspecialchars($produit['marque']) ?></td>
+                            <td><?= htmlspecialchars($produit['categorie']) ?></td>
+                            <td><span class="badge bg-danger"><?= (int) $produit['disponible'] ?></span></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
 
     <div class="card p-3">
         <h5>Répartition des utilisateurs par rôle</h5>

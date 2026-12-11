@@ -38,6 +38,8 @@ Flight::register('db', 'PDO', [
         date_action DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     )");
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_corbeille_journal_date ON corbeille_journal(date_action DESC)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS parametre (cle VARCHAR(100) PRIMARY KEY, valeur VARCHAR(255) NOT NULL)');
+    $pdo->exec("INSERT OR IGNORE INTO parametre (cle, valeur) VALUES ('stock_bas_seuil', '5')");
 
 });
 

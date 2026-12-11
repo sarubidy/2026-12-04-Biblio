@@ -78,3 +78,10 @@ CREATE TABLE IF NOT EXISTS corbeille_journal (
 );
 
 CREATE INDEX IF NOT EXISTS idx_corbeille_journal_date ON corbeille_journal(date_action DESC);
+
+CREATE TABLE IF NOT EXISTS parametre (
+    cle VARCHAR(100) PRIMARY KEY,
+    valeur VARCHAR(255) NOT NULL
+);
+
+INSERT OR IGNORE INTO parametre (cle, valeur) VALUES ('stock_bas_seuil', '5');

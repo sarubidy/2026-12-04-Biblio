@@ -19,10 +19,28 @@ class AdminController
     {
         AuthGuard::requireMinRole('administrateur');
 
+        $seuilStockBas = $this->repo->getLowStockThreshold();
         Flight::render('admin/dashboard', [
             'user' => AuthGuard::currentUser(),
             'metrics' => $this->repo->getDashboardMetrics(),
+            'seuilStockBas' => $seuilStockBas,
+            'produitsStockBas' => $this->repo->getLowStockProducts($seuilStockBas),
+            'flash' => Flight::request()->query['msg'] ?? '',
+            'error' => Flight::request()->query['err'] ?? '',
         ]);
+    }
+
+    public function updateLowStockThreshold(): void
+    {
+        AuthGuard::requireMinRole('administrateur');
+        $value = filter_var(Flight::request()->data['seuil_stock_bas'] ?? null, FILTER_VALIDATE_INT);
+        if ($value === false || $value < 1 || $value > 100000) {
+            Flight::redirect(BASE_URL . '/admin/dashboard?err=' . urlencode('Le seuil doit être un entier entre 1 et 100 000.'));
+            return;
+        }
+
+        $this->repo->updateLowStockThreshold($value);
+        Flight::redirect(BASE_URL . '/admin/dashboard?msg=' . urlencode('Seuil de stock bas mis à jour.'));
     }
 
     public function roles(): void

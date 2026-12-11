@@ -229,6 +229,35 @@ class AdminGerantRepository
         ];
     }
 
+    public function getLowStockThreshold(): int
+    {
+        $stmt = $this->db->prepare("SELECT valeur FROM parametre WHERE cle = 'stock_bas_seuil'");
+        $stmt->execute();
+        return max(1, (int) $stmt->fetchColumn());
+    }
+
+    public function updateLowStockThreshold(int $threshold): void
+    {
+        $stmt = $this->db->prepare("INSERT INTO parametre (cle, valeur) VALUES ('stock_bas_seuil', :valeur) ON CONFLICT(cle) DO UPDATE SET valeur = excluded.valeur");
+        $stmt->execute([':valeur' => (string) $threshold]);
+    }
+
+    public function getLowStockProducts(int $threshold): array
+    {
+        $stmt = $this->db->prepare('
+            SELECT p.id, p.nom, COALESCE(ps.quantite_disponible, 0) AS disponible,
+                   m.nom AS marque, c.libelle AS categorie
+            FROM produit p
+            INNER JOIN marque m ON m.id = p.id_marque
+            INNER JOIN categorie c ON c.id = p.id_categorie
+            LEFT JOIN produit_stock ps ON ps.id_produit = p.id
+            WHERE p.deleted_at IS NULL AND COALESCE(ps.quantite_disponible, 0) <= :seuil
+            ORDER BY disponible ASC, p.nom COLLATE NOCASE ASC
+        ');
+        $stmt->execute([':seuil' => $threshold]);
+        return $stmt->fetchAll();
+    }
+
     public function getRoles(): array
     {
         return $this->db->query('SELECT id, nom FROM roles ORDER BY id ASC')->fetchAll();

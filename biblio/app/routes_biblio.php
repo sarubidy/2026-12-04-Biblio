@@ -60,6 +60,7 @@ Flight::route('GET /gerant/membres', [GerantController::class, 'membres']);
 
 // 4. Admin (rôle supérieur : dashboard, rôles, gérants & bibliothécaires)
 Flight::route('GET /admin/dashboard', [AdminController::class, 'dashboard']);
+Flight::route('POST /admin/dashboard/seuil-stock-bas', [AdminController::class, 'updateLowStockThreshold']);
 Flight::route('GET /admin/roles', [AdminController::class, 'roles']);
 Flight::route('POST /admin/roles', [AdminController::class, 'storeRole']);
 Flight::route('POST /admin/roles/@id/update', [AdminController::class, 'updateRole']);
