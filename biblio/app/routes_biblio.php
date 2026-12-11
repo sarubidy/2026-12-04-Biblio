@@ -49,16 +49,19 @@ Flight::route('GET /gerant/livres', [GerantController::class, 'livres']);
 Flight::route('POST /gerant/livres', [GerantController::class, 'storeLivre']);
 Flight::route('POST /gerant/livres/@id/update', [GerantController::class, 'updateLivre']);
 Flight::route('POST /gerant/livres/@id/delete', [GerantController::class, 'deleteLivre']);
+Flight::route('POST /gerant/livres/@id/purge', [GerantController::class, 'hardDeleteLivre']);
 // Alias papeterie (compatibilité)
 Flight::route('GET /gerant/produits', [GerantController::class, 'livres']);
 Flight::route('POST /gerant/produits', [GerantController::class, 'storeLivre']);
 Flight::route('POST /gerant/produits/@id/update', [GerantController::class, 'updateLivre']);
 Flight::route('POST /gerant/produits/@id/delete', [GerantController::class, 'deleteLivre']);
+Flight::route('POST /gerant/produits/@id/purge', [GerantController::class, 'hardDeleteLivre']);
 
 Flight::route('GET /gerant/categories', [GerantController::class, 'categories']);
 Flight::route('POST /gerant/categories', [GerantController::class, 'storeCategory']);
 Flight::route('POST /gerant/categories/@id/update', [GerantController::class, 'updateCategory']);
 Flight::route('POST /gerant/categories/@id/delete', [GerantController::class, 'deleteCategory']);
+Flight::route('POST /gerant/categories/@id/purge', [GerantController::class, 'hardDeleteCategory']);
 Flight::route('GET /gerant/membres', [GerantController::class, 'membres']);
 
 // 4. Admin (rôle supérieur : dashboard, rôles, gérants & bibliothécaires)

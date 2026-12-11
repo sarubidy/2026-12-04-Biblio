@@ -8,6 +8,13 @@
 <body class="bg-light">
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
 <div class="container pb-5">
+    <nav aria-label="Fil d'Ariane" class="mb-2">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/commandes">Commandes</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Nouvelle commande</li>
+        </ol>
+    </nav>
     <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
         <h2 class="mb-0">Nouvelle commande</h2>
         <a href="<?= BASE_URL ?>/commandes" class="btn btn-outline-secondary">Retour</a>

@@ -172,7 +172,7 @@ class EmpruntRepository
 
         $this->db->beginTransaction();
         try {
-            $checkProduit = $this->db->prepare('SELECT prix, COALESCE((SELECT quantite_disponible FROM produit_stock WHERE id_produit = produit.id), 0) AS dispo FROM produit WHERE id = :id');
+            $checkProduit = $this->db->prepare('SELECT prix, COALESCE((SELECT quantite_disponible FROM produit_stock WHERE id_produit = produit.id), 0) AS dispo FROM produit WHERE id = :id AND deleted_at IS NULL');
             $total = 0.0;
             $prices = [];
 
@@ -233,7 +233,7 @@ class EmpruntRepository
                 throw new RuntimeException('Seules les commandes en brouillon peuvent être modifiées.');
             }
 
-            $pstmt = $this->db->prepare('SELECT prix, COALESCE((SELECT quantite_disponible FROM produit_stock WHERE id_produit = produit.id), 0) AS dispo FROM produit WHERE id = :id');
+            $pstmt = $this->db->prepare('SELECT prix, COALESCE((SELECT quantite_disponible FROM produit_stock WHERE id_produit = produit.id), 0) AS dispo FROM produit WHERE id = :id AND deleted_at IS NULL');
             $pstmt->execute([':id' => $produitId]);
             $p = $pstmt->fetch();
             if (!$p) throw new RuntimeException('Produit introuvable.');

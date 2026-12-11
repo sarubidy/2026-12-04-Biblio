@@ -134,6 +134,12 @@
                                 <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
                                 <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
                             </form>
+                            <?php if (($user['role'] ?? '') === 'administrateur'): ?>
+                                <form method="POST" action="<?= BASE_URL ?>/gerant/produits/<?= $l['id'] ?>/purge" onsubmit="return confirm('Supprimer DÉFINITIVEMENT ce produit ? Cette action est irréversible.');">
+                                    <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Suppression définitive (administrateur)">Purger</button>
+                                </form>
+                            <?php endif; ?>
                         </td>
                 </tr>
             <?php endforeach; ?>

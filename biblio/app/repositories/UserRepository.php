@@ -6,9 +6,14 @@ class UserRepository {
     $this->pdo = $pdo;
   }
 
-  public function emailExists($email) {
-    $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? LIMIT 1");
-    $st->execute([(string)$email]);
+  public function emailExists($email, $excludeId = null) {
+    if ($excludeId !== null) {
+      $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? AND id <> ? AND deleted_at IS NULL LIMIT 1");
+      $st->execute([(string)$email, (int)$excludeId]);
+    } else {
+      $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? AND deleted_at IS NULL LIMIT 1");
+      $st->execute([(string)$email]);
+    }
     return (bool)$st->fetchColumn();
   }
 
@@ -33,7 +38,7 @@ class UserRepository {
       SELECT m.*, r.nom AS role
       FROM membre m
       LEFT JOIN roles r ON r.id = m.role_id
-      WHERE m.email = ?
+      WHERE m.email = ? AND m.deleted_at IS NULL
       LIMIT 1
     ");
     $st->execute([(string)$email]);
@@ -46,7 +51,7 @@ class UserRepository {
       SELECT m.*, r.nom AS role
       FROM membre m
       LEFT JOIN roles r ON r.id = m.role_id
-      WHERE m.email = ? AND m.telephone = ?
+      WHERE m.email = ? AND m.telephone = ? AND m.deleted_at IS NULL
       LIMIT 1
     ");
     $st->execute([(string)$email, (string)$telephone]);
@@ -55,7 +60,7 @@ class UserRepository {
   }
 
   public function updatePassword($id, $hash) {
-    $st = $this->pdo->prepare("UPDATE membre SET password_hash = ? WHERE id = ?");
+    $st = $this->pdo->prepare("UPDATE membre SET password_hash = ? WHERE id = ? AND deleted_at IS NULL");
     return $st->execute([(string)$hash, (int)$id]);
   }
 
@@ -69,6 +74,7 @@ class UserRepository {
       SELECT m.id, m.nom, m.prenoms, m.email, m.telephone, m.role_id, r.nom AS role
       FROM membre m
       LEFT JOIN roles r ON r.id = m.role_id
+      WHERE m.deleted_at IS NULL
       ORDER BY m.id DESC
     ");
     return $st->fetchAll(PDO::FETCH_ASSOC);
@@ -79,12 +85,11 @@ class UserRepository {
    * $f : q (texte), role_id (int|null), sort (id|nom|prenoms|email|telephone|role), dir (ASC|DESC)
    */
   public function search(array $f = []) {
-    $where = [];
+    $where = ["m.deleted_at IS NULL"];
     $params = [];
 
     $q = trim((string)($f['q'] ?? ''));
     if ($q !== '') {
-      // % et _ saisis par l'utilisateur sont cherchés littéralement
       $params[':q'] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
       $where[] = "(m.nom LIKE :q ESCAPE '\\' OR m.prenoms LIKE :q ESCAPE '\\' OR m.email LIKE :q ESCAPE '\\' OR m.telephone LIKE :q ESCAPE '\\')";
     }
@@ -93,7 +98,6 @@ class UserRepository {
       $params[':role'] = (int)$f['role_id'];
     }
 
-    // Colonnes de tri autorisées uniquement
     $sortable = [
       'id' => 'm.id',
       'nom' => 'm.nom COLLATE NOCASE',
@@ -109,7 +113,7 @@ class UserRepository {
       SELECT m.id, m.nom, m.prenoms, m.email, m.telephone, m.role_id, r.nom AS role
       FROM membre m
       LEFT JOIN roles r ON r.id = m.role_id
-      " . ($where ? 'WHERE ' . implode(' AND ', $where) : '') . "
+      WHERE " . implode(' AND ', $where) . "
       ORDER BY $orderBy $dir, m.id DESC
     ";
     $st = $this->pdo->prepare($sql);
@@ -122,7 +126,7 @@ class UserRepository {
       SELECT m.*, r.nom AS role
       FROM membre m
       LEFT JOIN roles r ON r.id = m.role_id
-      WHERE m.id = ?
+      WHERE m.id = ? AND m.deleted_at IS NULL
       LIMIT 1
     ");
     $st->execute([(int)$id]);
@@ -134,7 +138,7 @@ class UserRepository {
     $st = $this->pdo->prepare("
       UPDATE membre
       SET nom = ?, prenoms = ?, email = ?, telephone = ?, role_id = ?
-      WHERE id = ?
+      WHERE id = ? AND deleted_at IS NULL
     ");
     return $st->execute([
       (string)$nom,
@@ -146,13 +150,41 @@ class UserRepository {
     ]);
   }
 
+  public function updateProfile($id, $nom, $prenom, $email, $telephone) {
+    // IMPORTANT: ne met jamais à jour role_id ici (profil utilisateur).
+    $st = $this->pdo->prepare("
+      UPDATE membre
+      SET nom = ?, prenoms = ?, email = ?, telephone = ?
+      WHERE id = ? AND deleted_at IS NULL
+    ");
+    return $st->execute([
+      (string)$nom,
+      (string)$prenom,
+      (string)$email,
+      (string)$telephone,
+      (int)$id
+    ]);
+  }
+
   public function delete($id) {
+    // Suppression logique
+    $st = $this->pdo->prepare("UPDATE membre SET deleted_at = datetime('now','localtime') WHERE id = ? AND deleted_at IS NULL");
+    return $st->execute([(int)$id]);
+  }
+
+  public function hardDelete($id) {
     $st = $this->pdo->prepare("DELETE FROM membre WHERE id = ?");
     return $st->execute([(int)$id]);
   }
 
+  public function countCommandesForMembre($id) {
+    $st = $this->pdo->prepare("SELECT COUNT(*) FROM commande WHERE id_membre = ?");
+    $st->execute([(int)$id]);
+    return (int)$st->fetchColumn();
+  }
+
   public function emailExistsExceptId($email, $id) {
-    $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? AND id <> ? LIMIT 1");
+    $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? AND id <> ? AND deleted_at IS NULL LIMIT 1");
     $st->execute([(string)$email, (int)$id]);
     return (bool)$st->fetchColumn();
   }

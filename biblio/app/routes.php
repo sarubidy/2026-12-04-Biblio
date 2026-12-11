@@ -42,6 +42,7 @@ Flight::route('GET /admin/membres/@id:[0-9]+', ['AdminMembreController', 'show']
 Flight::route('GET /admin/membres/@id:[0-9]+/edit', ['AdminMembreController', 'edit']);
 Flight::route('POST /admin/membres/@id:[0-9]+/edit', ['AdminMembreController', 'update']);
 Flight::route('POST /admin/membres/@id:[0-9]+/delete', ['AdminMembreController', 'delete']);
+Flight::route('POST /admin/membres/@id:[0-9]+/purge', ['AdminMembreController', 'hardDelete']);
 
 // Gestion propre des routes inexistantes (404)
 Flight::map('notFound', function () {

@@ -3,6 +3,8 @@ PRAGMA foreign_keys = ON;
 -- ==========================================
 -- JEUX DE DONNÉES (INSERTS) - PAPETERIE
 -- ==========================================
+-- Suppression logique : les colonnes deleted_at existent dans schema.sql.
+-- Les lignes insérées ci-dessous sont actives (deleted_at = NULL par défaut).
 
 INSERT INTO roles (nom) VALUES
     ('utilisateur'),

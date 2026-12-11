@@ -1,5 +1,10 @@
 PRAGMA foreign_keys = ON;
 
+-- Schéma actuel de la papeterie (produit, marque, commande, commande_ligne, produit_stock).
+-- Suppression logique : produit.deleted_at, categorie.deleted_at et membre.deleted_at.
+-- Pour une base existante créée avant l'ajout de ces colonnes, exécuter :
+--   database/migration_2026-12-11_deleted_at.sql
+
 CREATE TABLE IF NOT EXISTS roles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(50) NOT NULL UNIQUE
@@ -14,7 +19,8 @@ CREATE TABLE IF NOT EXISTS marque (
 
 CREATE TABLE IF NOT EXISTS categorie (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    libelle VARCHAR(50) NOT NULL UNIQUE
+    libelle VARCHAR(50) NOT NULL UNIQUE,
+    deleted_at DATETIME NULL
 );
 
 CREATE TABLE IF NOT EXISTS produit (
@@ -23,6 +29,7 @@ CREATE TABLE IF NOT EXISTS produit (
     prix REAL NOT NULL DEFAULT 0,
     id_marque INTEGER NOT NULL,
     id_categorie INTEGER NOT NULL,
+    deleted_at DATETIME NULL,
     FOREIGN KEY (id_marque) REFERENCES marque(id) ON DELETE CASCADE,
     FOREIGN KEY (id_categorie) REFERENCES categorie(id) ON DELETE CASCADE
 );
@@ -36,6 +43,7 @@ CREATE TABLE IF NOT EXISTS membre (
     password_hash VARCHAR(255) NOT NULL,
     telephone VARCHAR(50) NOT NULL,
     role_id INTEGER NOT NULL DEFAULT 1,
+    deleted_at DATETIME NULL,
     FOREIGN KEY (role_id) REFERENCES roles(id)
 );
 

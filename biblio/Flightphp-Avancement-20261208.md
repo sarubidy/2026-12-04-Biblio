@@ -40,10 +40,10 @@
 | 2 | Commandes et lignes de commande | `Terminé` | 08-12-2026 |
 | 3 | Tri, recherche et filtres | `Terminé` | 08-12-2026 |
 | 4 | Formulaires complets | `En cours` |  |
-| 5 | Suppression logique et suppression définitive | `À faire` | |
-| 6 | Tableau de bord | `À faire` |  |
-| 7 | Profil et paramètres | `À faire` | |
-| 8 | Navigation et retours à l'utilisateur | À faire | |
+| 5 | Suppression logique et suppression définitive | `Terminé` | 11-12-2026 |
+| 6 | Tableau de bord | `Terminé` | 11-12-2026 |
+| 7 | Profil et paramètres | `Terminé` | 11-12-2026 |
+| 8 | Navigation et retours à l'utilisateur | `En cours` | |
 | 9 | Design finalisé | `À faire` | |
 | 10 | Jalon final et démonstration | `À faire` | |
 
@@ -131,15 +131,21 @@ Contrôle inverse avec lina@example.com (gestionnaire) : GET /commandes/2 -> 200
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [ok] Champ `deleted_at` présent sur les entités concernées
+- [ok] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [ok] Les listes et les recherches ignorent les lignes supprimées
+- [ok] Suppression définitive réservée à l'administrateur
+- [ok] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Nous avons choisi de **bloquer** la suppression définitive dès qu'une donnée est encore liée, plutôt que de laisser une cascade effacer l'historique :
+
+- un **produit** ne peut être purgé que s'il n'apparaît dans aucune ligne de commande (`commande_ligne`) ; sinon la suppression est refusée avec un message clair ;
+- une **catégorie** ne peut être purgée que si aucun produit (même supprimé logiquement) n'y est rattaché ; cela évite que la cascade `ON DELETE CASCADE` efface des produits et leurs lignes de commande ;
+- un **membre** ne peut être purgé que s'il n'a aucune commande ; sinon on utilise la suppression logique, qui conserve l'historique.
+
+La suppression « normale » (gestionnaire ou administrateur) est toujours une suppression logique : elle renseigne `deleted_at` et laisse la ligne en base. Les listes, recherches, catégories et le catalogue filtrent `deleted_at IS NULL`. L'action « Purger » est réservée à l'administrateur (contrôle serveur `requireMinRole('administrateur')`).
 
 ---
 
@@ -147,31 +153,38 @@ Contrôle inverse avec lina@example.com (gestionnaire) : GET /commandes/2 -> 200
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [ok] | 11-12-2026 | ETU 1 |
+| Chiffre d'affaires | [ok] | 11-12-2026 | ETU 1 |
+| Commandes en attente | [ok] | 11-12-2026 | ETU 1 |
+| Choix de la période | [ok] | 11-12-2026 | ETU 1 |
+| Graphique d'évolution adapté à la donnée | [ok] | 11-12-2026 | ETU 1 |
+| Totaux identiques à ceux des listes | [ok] | 11-12-2026 | ETU 1 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Un **graphique en barres** (SVG généré côté serveur, sans librairie externe) : chaque barre représente le nombre de commandes d'un jour, et le survol affiche le chiffre d'affaires du jour. C'est adapté à une série temporelle courte (7 à 365 jours), lisible même sans JavaScript, et cohérent avec les totaux calculés en SQL.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+-- Évolution quotidienne des commandes sur la période choisie
+SELECT date(date_commande) AS jour,
+       COUNT(*) AS nb_commandes,
+       COALESCE(SUM(total), 0) AS ca
+FROM commande
+WHERE date(date_commande) >= date('now', :offset)
+GROUP BY date(date_commande)
+ORDER BY jour ASC;
 ```
 
 ---
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [ok] Modification du nom et de l'e-mail
+- [ok] Changement de mot de passe avec saisie de l'ancien
+- [ok] Aucun champ « rôle » accepté dans une requête de profil
+- [ok] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Connecté avec `toky@example.com` (utilisateur, id 1), envoi d'un `POST /profil` contenant `role=administrateur` : la réponse est 200, mais la base conserve `role_id = 1` (utilisateur). Le contrôleur ne lit jamais de champ `role` et `updateProfile()` ne met à jour que nom, prénoms, e-mail et téléphone. Un ancien mot de passe incorrect affiche « L'ancien mot de passe est incorrect. » et un nouveau mot de passe valide est bien enregistré (haché).
 
 ---
 
