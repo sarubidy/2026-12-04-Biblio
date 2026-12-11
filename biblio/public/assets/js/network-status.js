@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   let notice = document.querySelector("#networkStatusNotice");
+  let retryAction = null;
   const draftKey = `biblio:form-draft:${location.pathname}`;
 
   function restoreDraft() {
@@ -41,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function show(message) {
+  function show(message, retry = null) {
     if (!notice) {
       notice = document.createElement("div");
       notice.id = "networkStatusNotice";
@@ -50,12 +51,31 @@ document.addEventListener("DOMContentLoaded", () => {
       notice.setAttribute("aria-live", "assertive");
       document.body.prepend(notice);
     }
-    notice.textContent = message;
+    retryAction = retry || retryAction;
+    notice.replaceChildren(document.createTextNode(message + " "));
+    if (retryAction) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-sm btn-outline-dark ms-2";
+      button.textContent = "Réessayer";
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        button.textContent = "Nouvel essai…";
+        try {
+          if (await retryAction()) hide();
+          else if (button.isConnected) { button.disabled = false; button.textContent = "Réessayer"; }
+        } catch (_) {
+          show("La requête a encore échoué. Vérifiez votre connexion puis réessayez.");
+        }
+      });
+      notice.append(button);
+    }
   }
 
   function hide() {
     notice?.remove();
     notice = null;
+    retryAction = null;
   }
 
   window.addEventListener("offline", () => {
@@ -67,8 +87,9 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   window.addEventListener("app:network-error", (event) => {
     saveDraft(event.detail?.form);
-    show("La requête a échoué : impossible de joindre le serveur. Vérifiez votre connexion et réessayez.");
+    show("La requête a échoué : impossible de joindre le serveur. Vérifiez votre connexion et réessayez.", event.detail?.retry);
   });
+  window.addEventListener("app:network-recovered", hide);
   document.addEventListener("submit", (event) => {
     if (!navigator.onLine) {
       event.preventDefault();

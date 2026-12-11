@@ -36,11 +36,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!fresh) throw new Error("cible introuvable");
         target.innerHTML = fresh.innerHTML;
         history.replaceState(null, "", url);
+        window.dispatchEvent(new Event("app:network-recovered"));
+        return true;
       } catch (e) {
         if (e.name === "AbortError") return;
         if (e instanceof TypeError || !navigator.onLine) {
-          window.dispatchEvent(new CustomEvent("app:network-error", { detail: { form } }));
-          return;
+          window.dispatchEvent(new CustomEvent("app:network-error", { detail: { form, retry: run } }));
+          return false;
         }
         form.submit(); // repli : rechargement classique
         return;

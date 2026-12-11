@@ -77,6 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const data = await callValidate();
+      window.dispatchEvent(new Event("app:network-recovered"));
       applyServerResult(data);
 
       if (data.ok) {
@@ -87,7 +88,22 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } catch (err) {
       if (err instanceof TypeError || !navigator.onLine) {
-        window.dispatchEvent(new CustomEvent("app:network-error", { detail: { form } }));
+        window.dispatchEvent(new CustomEvent("app:network-error", {
+          detail: {
+            form,
+            retry: async () => {
+              const data = await callValidate();
+              applyServerResult(data);
+              if (data.ok) {
+                setStatus("success", "Validation OK ✅ Envoi en cours...");
+                form.submit();
+              } else {
+                setStatus("danger", "Veuillez corriger les erreurs.");
+              }
+              return true;
+            },
+          },
+        }));
         setStatus("warning", "La validation n’a pas pu être envoyée. Vérifiez votre connexion puis réessayez.");
         return;
       }
