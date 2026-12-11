@@ -47,6 +47,8 @@ class LoginController
             'email' => $user['email'],
             'role' => $user['role'] ?? 'utilisateur'
         ];
+        $preferences = new \App\Repositories\UserPreferenceRepository($pdo);
+        $_SESSION['locale'] = $preferences->get((int) $user['id'], 'language', 'fr');
 
         // Redirection vers l'espace dédié au rôle
         Flight::redirect(BASE_URL . '/espace');

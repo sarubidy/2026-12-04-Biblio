@@ -8,24 +8,24 @@
 <body class="bg-light">
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
 <div class="container pb-5">
-    <h2 class="mb-4">Dashboard Administrateur</h2>
+    <h2 class="mb-4"><?= tr('dashboard.title') ?></h2>
     <?php if (!empty($flash)): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
     <?php if (!empty($error)): ?><div class="alert alert-danger"><?= htmlspecialchars($error) ?></div><?php endif; ?>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-3"><div class="card p-3 border-primary"><h5>Produits</h5><h2><?= $metrics['total_livres'] ?></h2></div></div>
-        <div class="col-md-3"><div class="card p-3 border-success"><h5>Exemplaires dispos</h5><h2><?= $metrics['exemplaires_dispo'] ?></h2></div></div>
-        <div class="col-md-3"><div class="card p-3 border-warning"><h5>Emprunts en cours</h5><h2><?= $metrics['emprunts_en_cours'] ?></h2></div></div>
-        <div class="col-md-3"><div class="card p-3 border-info"><h5>Utilisateurs</h5><h2><?= $metrics['total_membres'] ?></h2></div></div>
+        <div class="col-md-3"><div class="card p-3 border-primary"><h5><?= tr('dashboard.products') ?></h5><h2><?= $metrics['total_livres'] ?></h2></div></div>
+        <div class="col-md-3"><div class="card p-3 border-success"><h5><?= tr('dashboard.stock') ?></h5><h2><?= $metrics['exemplaires_dispo'] ?></h2></div></div>
+        <div class="col-md-3"><div class="card p-3 border-warning"><h5><?= tr('dashboard.open_orders') ?></h5><h2><?= $metrics['emprunts_en_cours'] ?></h2></div></div>
+        <div class="col-md-3"><div class="card p-3 border-info"><h5><?= tr('dashboard.users') ?></h5><h2><?= $metrics['total_membres'] ?></h2></div></div>
     </div>
 
     <section class="card p-3 mb-4" aria-labelledby="titre-commandes-retard">
-        <h4 id="titre-commandes-retard" class="mb-3"><a href="<?= BASE_URL ?>/commandes?statut=en_retard" class="text-decoration-none">⏰ Commandes en retard — voir la liste</a></h4>
-        <p>Durée de prêt appliquée : 14 jours après la date de commande. Une commande est en retard si elle n'est pas rendue à sa date d'échéance.</p>
+        <h4 id="titre-commandes-retard" class="mb-3"><a href="<?= BASE_URL ?>/commandes?statut=en_retard" class="text-decoration-none">⏰ <?= tr('dashboard.overdue') ?> — <?= tr('dashboard.see_list') ?></a></h4>
+        <p><?= tr('dashboard.loan_rule') ?></p>
         <?php if (empty($commandesEnRetard)): ?>
-            <div class="alert alert-success mb-0" role="status"><span aria-hidden="true">✓ </span>Aucune commande en retard.</div>
+            <div class="alert alert-success mb-0" role="status"><span aria-hidden="true">✓ </span><?= tr('dashboard.no_overdue') ?></div>
         <?php else: ?>
-            <div class="alert alert-warning" role="alert"><span aria-hidden="true">⚠ </span><strong><?= count($commandesEnRetard) ?> article<?= count($commandesEnRetard) > 1 ? 's' : '' ?> non rendu<?= count($commandesEnRetard) > 1 ? 's' : '' ?> après échéance.</strong></div>
+            <div class="alert alert-warning" role="alert"><span aria-hidden="true">⚠ </span><strong><?= count($commandesEnRetard) ?> <?= tr(count($commandesEnRetard) === 1 ? 'dashboard.overdue_one' : 'dashboard.overdue_items') ?></strong></div>
             <div class="table-responsive">
                 <table class="table table-sm table-bordered align-middle mb-0">
                     <thead class="table-light"><tr><th>Commande</th><th>Client</th><th>Produit</th><th>Date d'échéance</th><th>Statut</th></tr></thead>
@@ -56,7 +56,7 @@
     <section class="card p-3 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
             <div>
-                <h4 class="mb-1"><a href="<?= BASE_URL ?>/gerant/produits?stock_max=<?= (int) $seuilStockBas ?>" class="text-decoration-none">Alerte de stock bas — voir la liste</a></h4>
+                <h4 class="mb-1"><a href="<?= BASE_URL ?>/gerant/produits?stock_max=<?= (int) $seuilStockBas ?>" class="text-decoration-none"><?= tr('dashboard.low_stock') ?> — <?= tr('dashboard.see_list') ?></a></h4>
                 <p class="text-muted mb-0">Alerte quand le stock disponible est inférieur ou égal au seuil.</p>
             </div>
             <form method="POST" action="<?= BASE_URL ?>/admin/dashboard/seuil-stock-bas" class="d-flex gap-2 align-items-end">
@@ -64,11 +64,11 @@
                     <label for="seuil_stock_bas" class="form-label">Seuil (unités)</label>
                     <input id="seuil_stock_bas" name="seuil_stock_bas" type="number" class="form-control" min="1" max="100000" step="1" value="<?= (int) $seuilStockBas ?>" required>
                 </div>
-                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                <button type="submit" class="btn btn-primary"><?= tr('dashboard.save') ?></button>
             </form>
         </div>
         <?php if (!$produitsStockBas): ?>
-            <div class="alert alert-success mb-0">Aucun produit n'atteint le seuil de stock bas.</div>
+            <div class="alert alert-success mb-0"><?= tr('dashboard.low_stock_none') ?></div>
         <?php else: ?>
             <div class="alert alert-warning mb-3" role="alert">
                 <strong><?= count($produitsStockBas) ?> produit<?= count($produitsStockBas) > 1 ? 's' : '' ?> à surveiller</strong>

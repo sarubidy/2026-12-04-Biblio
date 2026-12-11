@@ -10,7 +10,7 @@
 <div class="container pt-3 text-end"><a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/gerant/corbeille">Corbeille</a></div>
 <div class="container pb-5">
     <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
-        <h2 class="mb-0">Gestion des produits / livres (Gérant)</h2>
+        <h2 class="mb-0"><?= tr('products.title') ?></h2>
         <a class="btn btn-outline-primary" href="<?= BASE_URL ?>/gerant/categories">Gérer les catégories</a>
     </div>
     <?php if (!empty($flash)): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>

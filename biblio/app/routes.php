@@ -10,6 +10,8 @@ require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/AuthGuard.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
+require_once __DIR__ . '/repositories/UserPreferenceRepository.php';
+require_once __DIR__ . '/controllers/PreferenceController.php';
 
 use App\Services\AuthGuard;
 
@@ -17,6 +19,7 @@ use App\Services\AuthGuard;
 Flight::route('GET /login', ['LoginController', 'showLogin']);
 Flight::route('POST /login', ['LoginController', 'verifyLogin']);
 Flight::route('GET /logout', ['LoginController', 'logout']);
+Flight::route('POST /preferences/langue', [App\Controllers\PreferenceController::class, 'updateLanguage']);
 
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
