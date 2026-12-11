@@ -86,6 +86,11 @@ document.addEventListener("DOMContentLoaded", () => {
         setStatus("danger", "Veuillez corriger les erreurs.");
       }
     } catch (err) {
+      if (err instanceof TypeError || !navigator.onLine) {
+        window.dispatchEvent(new Event("app:network-error"));
+        setStatus("warning", "La validation n’a pas pu être envoyée. Vérifiez votre connexion puis réessayez.");
+        return;
+      }
       setStatus("warning", err.message || "Une erreur est survenue.");
     }
   });

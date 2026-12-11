@@ -38,6 +38,10 @@ document.addEventListener("DOMContentLoaded", () => {
         history.replaceState(null, "", url);
       } catch (e) {
         if (e.name === "AbortError") return;
+        if (e instanceof TypeError || !navigator.onLine) {
+          window.dispatchEvent(new Event("app:network-error"));
+          return;
+        }
         form.submit(); // repli : rechargement classique
         return;
       } finally {

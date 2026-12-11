@@ -74,3 +74,4 @@
         </div>
     </div>
 </nav>
+<script src="<?= BASE_URL ?>/assets/js/network-status.js" defer></script>
