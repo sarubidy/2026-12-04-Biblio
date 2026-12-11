@@ -1,8 +1,8 @@
 PRAGMA foreign_keys = ON;
 
--- Schéma actuel de la papeterie (produit, marque, commande, commande_ligne, produit_stock).
+-- SchÃ©ma actuel de la papeterie (produit, marque, commande, commande_ligne, produit_stock).
 -- Suppression logique : produit.deleted_at, categorie.deleted_at et membre.deleted_at.
--- Pour une base existante créée avant l'ajout de ces colonnes, exécuter :
+-- Pour une base existante crÃ©Ã©e avant l'ajout de ces colonnes, exÃ©cuter :
 --   database/migration_2026-12-11_deleted_at.sql
 
 CREATE TABLE IF NOT EXISTS roles (
@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS produit (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(150) NOT NULL,
     prix REAL NOT NULL DEFAULT 0,
+    prix_achat DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (prix_achat >= 0),
+    prix_vente DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (prix_vente >= 0),
     id_marque INTEGER NOT NULL,
     id_categorie INTEGER NOT NULL,
     deleted_at DATETIME NULL,
@@ -51,6 +53,7 @@ CREATE TABLE IF NOT EXISTS membre (
 CREATE TABLE IF NOT EXISTS commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date_commande DATETIME NOT NULL,
+    date_echeance DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     id_membre INTEGER NOT NULL,
     nombre_produits INTEGER NOT NULL DEFAULT 0,
     statut VARCHAR(20) NOT NULL DEFAULT 'draft',
@@ -64,7 +67,7 @@ CREATE TABLE IF NOT EXISTS commande_ligne (
     id_produit INTEGER NOT NULL,
     unit_price REAL NOT NULL DEFAULT 0,
     quantite INTEGER NOT NULL DEFAULT 1,
-    date_retour DATETIME, -- NULL si non clôturé
+    date_retour DATETIME, -- NULL si non clÃ´turÃ©
     FOREIGN KEY (id_commande) REFERENCES commande(id) ON DELETE CASCADE,
     FOREIGN KEY (id_produit) REFERENCES produit(id) ON DELETE CASCADE
 );
@@ -76,7 +79,7 @@ CREATE TABLE IF NOT EXISTS produit_stock (
     FOREIGN KEY (id_produit) REFERENCES produit(id) ON DELETE CASCADE
 );
 
--- Réinitialisation de mot de passe : jetons hachés, à usage unique et expirants.
+-- RÃ©initialisation de mot de passe : jetons hachÃ©s, Ã  usage unique et expirants.
 CREATE TABLE IF NOT EXISTS password_reset (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_membre INTEGER,
@@ -93,7 +96,7 @@ CREATE INDEX IF NOT EXISTS idx_password_reset_email ON password_reset(email, cre
 CREATE INDEX IF NOT EXISTS idx_password_reset_token ON password_reset(token_hash);
 CREATE INDEX IF NOT EXISTS idx_password_reset_ip ON password_reset(ip, created_at);
 
--- Vérification de l'adresse e-mail (inscription et changement d'adresse).
+-- VÃ©rification de l'adresse e-mail (inscription et changement d'adresse).
 CREATE TABLE IF NOT EXISTS email_verification (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_membre INTEGER NOT NULL,
@@ -109,3 +112,30 @@ CREATE TABLE IF NOT EXISTS email_verification (
 
 CREATE INDEX IF NOT EXISTS idx_email_verification_token ON email_verification(token_hash);
 CREATE INDEX IF NOT EXISTS idx_email_verification_member ON email_verification(id_membre, purpose, created_at);
+
+
+CREATE TABLE IF NOT EXISTS user_preference (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    membre_id INTEGER NOT NULL,
+    cle VARCHAR(100) NOT NULL,
+    valeur TEXT NOT NULL,
+    date_modification DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (membre_id, cle),
+    FOREIGN KEY (membre_id) REFERENCES membre(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_user_preference_membre ON user_preference(membre_id);
+
+CREATE TABLE IF NOT EXISTS corbeille_journal (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    produit_id INTEGER,
+    produit_nom VARCHAR(150) NOT NULL,
+    action VARCHAR(30) NOT NULL CHECK (action IN ('restauration', 'suppression_definitive')),
+    acteur_id INTEGER,
+    acteur_nom VARCHAR(150) NOT NULL,
+    date_action DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_corbeille_journal_date ON corbeille_journal(date_action DESC);
+
+CREATE TABLE IF NOT EXISTS parametre (cle VARCHAR(100) PRIMARY KEY, valeur VARCHAR(255) NOT NULL);
+INSERT OR IGNORE INTO parametre (cle, valeur) VALUES ('stock_bas_seuil', '5');
+

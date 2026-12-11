@@ -69,7 +69,7 @@ class EmpruntController
         $filters = [
             'sort' => in_array($sort, ['date', 'numero', 'client', 'nb_produits', 'statut'], true) ? $sort : 'date',
             'dir' => $dir === 'ASC' ? 'ASC' : 'DESC',
-            'statut' => in_array($statut, ['en_cours', 'cloturee'], true) ? $statut : '',
+            'statut' => in_array($statut, ['en_cours', 'cloturee', 'en_retard'], true) ? $statut : '',
             'du' => $du,
             'au' => $au,
             'categorie' => ($q['categorie'] ?? '') !== '' ? (int) $q['categorie'] : null,
