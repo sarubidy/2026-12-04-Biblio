@@ -54,3 +54,17 @@ INSERT INTO produit_stock (id_produit, quantite_disponible) VALUES
     (2, 20), -- 1 sorti
     (3, 15), -- 1 sorti
     (4, 10);
+
+
+ALTER TABLE produit ADD COLUMN prix_achat DECIMAL(12,2);
+ALTER TABLE produit ADD COLUMN prix_vente DECIMAL(12,2);
+
+UPDATE produit SET prix_achat = 1000  WHERE id = 1;
+UPDATE produit SET prix_achat = 5000  WHERE id = 2;
+UPDATE produit SET prix_achat = 2000  WHERE id = 3;
+UPDATE produit SET prix_achat = 25000  WHERE id = 4;
+
+UPDATE produit SET prix_vente = 1500  WHERE id = 1;
+UPDATE produit SET prix_vente = 7000  WHERE id = 2;
+UPDATE produit SET prix_vente = 3000  WHERE id = 3;
+UPDATE produit SET prix_vente = 32000  WHERE id = 4;
