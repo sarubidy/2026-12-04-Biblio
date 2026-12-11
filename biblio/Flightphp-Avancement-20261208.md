@@ -39,13 +39,13 @@
 | 1 | Produits et catégories |`Terminé` | 08-12-2026|
 | 2 | Commandes et lignes de commande | `Terminé` | 08-12-2026 |
 | 3 | Tri, recherche et filtres | `Terminé` | 08-12-2026 |
-| 4 | Formulaires complets | `Terminé` | 11-12-2026 |
-| 5 | Suppression logique et suppression définitive | `Terminé` | 11-12-2026|
-| 6 | Tableau de bord | `Terminé` | 11-12-2026 |
-| 7 | Profil et paramètres | `Terminé` | 11-12-2026 |
-| 8 | Navigation et retours à l'utilisateur | À faire | 11-12-2026 |
-| 9 | Design finalisé | `Terminé` | 11-12-2026 |
-| 10 | Jalon final et démonstration | `Terminé` | 11-12-2026|
+| 4 | Formulaires complets | `En cours` |  |
+| 5 | Suppression logique et suppression définitive | `À faire` | |
+| 6 | Tableau de bord | `À faire` |  |
+| 7 | Profil et paramètres | `À faire` | |
+| 8 | Navigation et retours à l'utilisateur | À faire | |
+| 9 | Design finalisé | `À faire` | |
+| 10 | Jalon final et démonstration | `À faire` | |
 
 
 ---
@@ -99,17 +99,19 @@ Contrôle inverse avec lina@example.com (gestionnaire) : GET /commandes/2 -> 200
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [ok] | 08-12-2026 | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [ok] | 08-12-2026 | ETU 2 |
+| Filtres (statut, date, catégorie) | [ok] | 08-12-2026 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ok] | 08-12-2026 | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [ok] | 08-12-2026 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+- Quand on choisit un filtre sur la page et qu'on valide, la valeur part dans l'adresse de la page 
+- Le contrôleur récupère cette valeur, vérifie qu'elle est correcte (nombre valide, valeur autorisée) puis la passe au repository.
+- Le repository ajoute la condition dans la requête SQL avec un paramètre préparé PDO (`WHERE ... = :cat`), puis exécute la requête et renvoie seulement les résultats correspondants.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** Testé avec 5 000 produits (base SQLite de test, même structure). Avec recherche + filtres + tri, la page renvoie le bon résultat en environ 2 ms en moyenne, donc sans ralentissement visible.
 
 ---
 
