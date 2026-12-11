@@ -11,22 +11,23 @@ class CatalogueRepository
     public function getHomeStats(): array
     {
         return [
-            'livres' => (int) $this->db->query('SELECT COUNT(*) FROM produit')->fetchColumn(),
-            'disponibles' => (int) $this->db->query('SELECT COALESCE(SUM(quantite_disponible), 0) FROM produit_stock')->fetchColumn(),
+            'livres' => (int) $this->db->query('SELECT COUNT(*) FROM produit WHERE deleted_at IS NULL')->fetchColumn(),
+            'disponibles' => (int) $this->db->query('SELECT COALESCE(SUM(ps.quantite_disponible), 0) FROM produit_stock ps INNER JOIN produit p ON p.id = ps.id_produit WHERE p.deleted_at IS NULL')->fetchColumn(),
             'auteurs' => (int) $this->db->query('SELECT COUNT(*) FROM marque')->fetchColumn(),
-            'categories' => (int) $this->db->query('SELECT COUNT(*) FROM categorie')->fetchColumn(),
+            'categories' => (int) $this->db->query('SELECT COUNT(*) FROM categorie WHERE deleted_at IS NULL')->fetchColumn(),
         ];
     }
 
     public function getRecentLivres(int $limit = 4): array
     {
         $stmt = $this->db->prepare("
-            SELECT p.id, p.nom AS titre, m.nom AS auteur_nom, m.prenoms AS auteur_prenoms,
+            SELECT p.id, p.nom AS titre, p.prix, m.nom AS auteur_nom, m.prenoms AS auteur_prenoms,
                    c.libelle AS categorie, COALESCE(ps.quantite_disponible, 0) AS disponible
             FROM produit p
             INNER JOIN marque m ON m.id = p.id_marque
             INNER JOIN categorie c ON c.id = p.id_categorie
             LEFT JOIN produit_stock ps ON ps.id_produit = p.id
+            WHERE p.deleted_at IS NULL
             ORDER BY p.id DESC
             LIMIT :limit
         ");
@@ -40,7 +41,8 @@ class CatalogueRepository
         return $this->db->query("
             SELECT c.id, c.libelle, COUNT(p.id) AS nb_livres
             FROM categorie c
-            LEFT JOIN produit p ON p.id_categorie = c.id
+            LEFT JOIN produit p ON p.id_categorie = c.id AND p.deleted_at IS NULL
+            WHERE c.deleted_at IS NULL
             GROUP BY c.id, c.libelle
             ORDER BY c.libelle ASC
         ")->fetchAll();
@@ -51,7 +53,7 @@ class CatalogueRepository
         return $this->db->query("
             SELECT m.id, m.nom, m.prenoms, m.date_naissance, COUNT(p.id) AS nb_livres
             FROM marque m
-            LEFT JOIN produit p ON p.id_marque = m.id
+            LEFT JOIN produit p ON p.id_marque = m.id AND p.deleted_at IS NULL
             GROUP BY m.id, m.nom, m.prenoms, m.date_naissance
             ORDER BY m.nom ASC, m.prenoms ASC
         ")->fetchAll();
@@ -65,13 +67,14 @@ class CatalogueRepository
             'auteur' => 'm.nom',
             'categorie' => 'c.libelle',
             'dispo' => 'ps.quantite_disponible',
+            'prix' => 'p.prix',
         ];
         $orderBy = $allowedSort[$sort] ?? 'p.nom';
         $orderDir = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
         $page = max(1, $page);
         $offset = ($page - 1) * $perPage;
 
-        $where = [];
+        $where = ['p.deleted_at IS NULL'];
         $params = [];
 
         if ($search !== '') {
@@ -107,7 +110,7 @@ class CatalogueRepository
         $total = (int) $countStmt->fetchColumn();
 
         $stmt = $this->db->prepare("
-            SELECT p.id, p.nom AS titre, p.id_marque AS id_auteur, p.id_categorie,
+            SELECT p.id, p.nom AS titre, p.prix, p.id_marque AS id_auteur, p.id_categorie,
                    m.nom AS auteur_nom, m.prenoms AS auteur_prenoms,
                    c.libelle AS categorie,
                    COALESCE(ps.quantite_disponible, 0) AS disponible
@@ -138,7 +141,7 @@ class CatalogueRepository
     public function findLivreDetail(int $id): ?array
     {
         $stmt = $this->db->prepare("
-            SELECT p.id, p.nom AS titre, p.id_marque AS id_auteur, p.id_categorie,
+            SELECT p.id, p.nom AS titre, p.prix, p.id_marque AS id_auteur, p.id_categorie,
                    m.nom AS auteur_nom, m.prenoms AS auteur_prenoms, m.date_naissance AS auteur_naissance,
                    c.libelle AS categorie,
                    COALESCE(ps.quantite_disponible, 0) AS disponible
@@ -146,7 +149,7 @@ class CatalogueRepository
             INNER JOIN marque m ON m.id = p.id_marque
             INNER JOIN categorie c ON c.id = p.id_categorie
             LEFT JOIN produit_stock ps ON ps.id_produit = p.id
-            WHERE p.id = :id
+            WHERE p.id = :id AND p.deleted_at IS NULL
         ");
         $stmt->execute([':id' => $id]);
         $livre = $stmt->fetch();

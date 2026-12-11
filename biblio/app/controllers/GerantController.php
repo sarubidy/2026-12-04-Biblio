@@ -81,7 +81,7 @@ class GerantController
             if ($titre === '') {
                 throw new \RuntimeException('Le titre est obligatoire.');
             }
-            $this->repo->createLivre($titre, (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 1));
+            $this->repo->createLivre($titre, (float) ($d['prix'] ?? 0), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 1));
             Flight::redirect(BASE_URL . '/gerant/produits?msg=' . urlencode('Livre ajouté.'));
         } catch (\Throwable $e) {
             Flight::redirect(BASE_URL . '/gerant/produits?err=' . urlencode($e->getMessage()));
@@ -94,7 +94,7 @@ class GerantController
         $d = Flight::request()->data;
 
         try {
-            $this->repo->updateLivre((int) $id, trim((string) $d['titre']), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 0));
+            $this->repo->updateLivre((int) $id, trim((string) $d['titre']), (float) ($d['prix'] ?? 0), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 0));
             Flight::redirect($this->listUrl('msg', 'Livre modifié.'));
         } catch (\Throwable $e) {
             Flight::redirect($this->listUrl('err', $e->getMessage()));
@@ -106,6 +106,24 @@ class GerantController
         AuthGuard::requireMinRole('gestionnaire');
         $this->repo->deleteLivre((int) $id);
         Flight::redirect($this->listUrl('msg', 'Livre supprimé.'));
+    }
+
+    /** Suppression définitive d'un produit : réservée à l'administrateur. */
+    public function hardDeleteLivre(string $id): void
+    {
+        AuthGuard::requireMinRole('administrateur');
+        $id = (int) $id;
+
+        try {
+            $nb = $this->repo->countLignesForProduit($id);
+            if ($nb > 0) {
+                throw new \RuntimeException("Impossible de supprimer définitivement : ce produit apparaît dans {$nb} ligne(s) de commande.");
+            }
+            $this->repo->hardDeleteLivre($id);
+            Flight::redirect($this->listUrl('msg', 'Produit supprimé définitivement.'));
+        } catch (\Throwable $e) {
+            Flight::redirect($this->listUrl('err', $e->getMessage()));
+        }
     }
 
     public function membres(): void
@@ -174,6 +192,24 @@ class GerantController
             }
             $this->repo->deleteCategory($id);
             Flight::redirect(BASE_URL . '/gerant/categories?msg=' . urlencode('Catégorie supprimée.'));
+        } catch (\Throwable $e) {
+            Flight::redirect(BASE_URL . '/gerant/categories?err=' . urlencode($e->getMessage()));
+        }
+    }
+
+    /** Suppression définitive d'une catégorie : réservée à l'administrateur. */
+    public function hardDeleteCategory(string $id): void
+    {
+        AuthGuard::requireMinRole('administrateur');
+        $id = (int) $id;
+
+        try {
+            $nb = $this->repo->countAllLivresInCategory($id);
+            if ($nb > 0) {
+                throw new \RuntimeException("Impossible de supprimer définitivement : {$nb} produit(s) (même supprimés) sont encore liés à cette catégorie.");
+            }
+            $this->repo->hardDeleteCategory($id);
+            Flight::redirect(BASE_URL . '/gerant/categories?msg=' . urlencode('Catégorie supprimée définitivement.'));
         } catch (\Throwable $e) {
             Flight::redirect(BASE_URL . '/gerant/categories?err=' . urlencode($e->getMessage()));
         }

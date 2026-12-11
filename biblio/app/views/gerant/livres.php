@@ -18,8 +18,9 @@
     <form method="POST" action="<?= BASE_URL ?>/gerant/produits" class="card p-3 mb-4">
         <h5>Ajouter un produit</h5>
         <div class="row g-2">
-            <div class="col-md-4"><input type="text" name="titre" class="form-control" placeholder="Nom du produit" required></div>
-            <div class="col-md-3">
+            <div class="col-md-3"><input type="text" name="titre" class="form-control" placeholder="Nom du produit" required></div>
+            <div class="col-md-2"><input type="number" name="prix" class="form-control" placeholder="Prix" min="0" step="0.01" value="0" required></div>
+            <div class="col-md-2">
                 <select name="id_auteur" class="form-select" required>
                     <?php foreach ($auteurs as $a): ?>
                         <option value="<?= $a['id'] ?>"><?= htmlspecialchars(trim($a['nom'] . ' ' . $a['prenoms'])) ?></option>
@@ -101,7 +102,7 @@
     <?php else: ?>
     <table class="table table-bordered bg-white align-middle">
         <thead class="table-dark"><tr>
-            <?= $th('id', 'ID') ?><?= $th('titre', 'Produit') ?><?= $th('auteur', 'Marque / Fournisseur') ?><?= $th('categorie', 'Catégorie') ?><?= $th('dispo', 'Stock dispo') ?><th>Actions</th>
+            <?= $th('id', 'ID') ?><?= $th('titre', 'Produit') ?><th>Prix</th><?= $th('auteur', 'Marque / Fournisseur') ?><?= $th('categorie', 'Catégorie') ?><?= $th('dispo', 'Stock dispo') ?><th>Actions</th>
         </tr></thead>
         <tbody>
             <?php foreach ($pagination['items'] as $l): ?>
@@ -110,6 +111,7 @@
                         <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
                         <td><?= $l['id'] ?></td>
                         <td><input type="text" name="titre" value="<?= htmlspecialchars($l['titre']) ?>" class="form-control form-control-sm"></td>
+                        <td style="width:130px"><input type="number" name="prix" value="<?= htmlspecialchars((string)($l['prix'] ?? 0)) ?>" min="0" step="0.01" class="form-control form-control-sm"></td>
                         <td>
                             <select name="id_auteur" class="form-select form-select-sm">
                                 <?php foreach ($auteurs as $a): ?>
@@ -132,6 +134,12 @@
                                 <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
                                 <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
                             </form>
+                            <?php if (($user['role'] ?? '') === 'administrateur'): ?>
+                                <form method="POST" action="<?= BASE_URL ?>/gerant/produits/<?= $l['id'] ?>/purge" onsubmit="return confirm('Supprimer DÉFINITIVEMENT ce produit ? Cette action est irréversible.');">
+                                    <input type="hidden" name="retour" value="<?= htmlspecialchars($retour) ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Suppression définitive (administrateur)">Purger</button>
+                                </form>
+                            <?php endif; ?>
                         </td>
                 </tr>
             <?php endforeach; ?>

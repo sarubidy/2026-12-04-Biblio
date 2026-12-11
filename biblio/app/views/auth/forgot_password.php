@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Réinitialisation du mot de passe — Papeterie</title>
+    <title>Mot de passe oublié — Papeterie</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css">
     <link rel="icon" href="<?= BASE_URL ?>/assets/images/i7.png" type="image/png">
 </head>
 <body>
 <?php
-$values = $values ?? ['email' => '', 'telephone' => ''];
-$errors = $errors ?? ['email' => '', 'telephone' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
+$values = $values ?? ['email' => ''];
+$errors = $errors ?? ['email' => '', '_global' => ''];
 $success = $success ?? false;
 
 function fp_error($errors, $key) {
@@ -32,13 +32,14 @@ function fp_old($values, $key) {
                 <img src="<?= BASE_URL ?>/assets/images/i7.png" alt="Logo">
             </a>
             <h3>Mot de passe oublié</h3>
-            <p>Réinitialisez votre mot de passe Papeterie</p>
+            <p>Recevez un lien pour réinitialiser votre mot de passe</p>
         </div>
 
         <div class="login-body">
             <?php if (!empty($success)): ?>
                 <div class="alert alert-success" role="alert">
-                    Mot de passe réinitialisé avec succès. Vous pouvez maintenant vous connecter.
+                    Si un compte correspond à cette adresse, un lien de réinitialisation vous a été envoyé.
+                    Pensez à vérifier vos courriers indésirables.
                 </div>
             <?php endif; ?>
 
@@ -56,27 +57,12 @@ function fp_old($values, $key) {
                     <?= fp_error($errors, 'email') ?>
                 </div>
 
-                <div class="mb-3">
-                    <label for="telephone" class="form-label fw-semibold">Téléphone (vérification)</label>
-                    <input type="text" id="telephone" name="telephone" class="form-control" placeholder="Ex: 0340000000"
-                           value="<?= fp_old($values, 'telephone') ?>" required>
-                    <?= fp_error($errors, 'telephone') ?>
-                </div>
-
-                <div class="mb-3">
-                    <label for="password" class="form-label fw-semibold">Nouveau mot de passe</label>
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Au moins 8 caractères" required>
-                    <?= fp_error($errors, 'password') ?>
-                </div>
-
-                <div class="mb-3">
-                    <label for="confirm_password" class="form-label fw-semibold">Confirmer le nouveau mot de passe</label>
-                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Retapez le mot de passe" required>
-                    <?= fp_error($errors, 'confirm_password') ?>
-                </div>
-
-                <button type="submit" class="btn-login-submit">Réinitialiser le mot de passe</button>
+                <button type="submit" class="btn-login-submit">Envoyer le lien de réinitialisation</button>
             </form>
+
+            <p class="text-muted small mt-3 mb-0">
+                Le lien est valable 30 minutes et ne peut être utilisé qu'une seule fois.
+            </p>
         </div>
 
         <div class="login-footer">

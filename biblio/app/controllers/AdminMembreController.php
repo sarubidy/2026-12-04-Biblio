@@ -45,7 +45,8 @@ class AdminMembreController
             'roles' => $roles,
             'filters' => $filters,
             'user' => AuthGuard::currentUser(),
-            'success' => $_GET['success'] ?? ''
+            'success' => $_GET['success'] ?? '',
+            'error' => $_GET['error'] ?? ''
         ]);
     }
 
@@ -102,7 +103,7 @@ class AdminMembreController
             return;
         }
 
-        $repo->create($res['values']['nom'], $res['values']['prenom'], $res['values']['email'], password_hash($data['password'], PASSWORD_DEFAULT), $res['values']['telephone'], $data['role_id']);
+        $repo->create($res['values']['nom'], $res['values']['prenom'], $res['values']['email'], password_hash($data['password'], PASSWORD_DEFAULT), $res['values']['telephone'], $data['role_id'], date('Y-m-d H:i:s'));
         Flight::redirect(BASE_URL . '/admin/membres?success=created');
     }
 
@@ -211,5 +212,25 @@ class AdminMembreController
         }
         $repo->delete($id);
         Flight::redirect(BASE_URL . '/admin/membres?success=deleted');
+    }
+
+    /** Suppression définitive d'un membre : réservée à l'administrateur. */
+    public static function hardDelete($id)
+    {
+        self::ensureAdmin();
+        $repo = self::repo();
+        $id = (int)$id;
+        $current = AuthGuard::currentUser();
+        if ($current && (int)$current['id'] === $id) {
+            Flight::redirect(BASE_URL . '/admin/membres?error=' . urlencode('Vous ne pouvez pas supprimer définitivement votre propre compte.'));
+            return;
+        }
+        $nb = $repo->countCommandesForMembre($id);
+        if ($nb > 0) {
+            Flight::redirect(BASE_URL . '/admin/membres?error=' . urlencode("Impossible de supprimer définitivement : ce membre a {$nb} commande(s)."));
+            return;
+        }
+        $repo->hardDelete($id);
+        Flight::redirect(BASE_URL . '/admin/membres?success=purged');
     }
 }

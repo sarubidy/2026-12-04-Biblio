@@ -12,7 +12,7 @@ class LivreRepository
 
     public function getCategories(): array
     {
-        $stmt = $this->db->query('SELECT id, libelle FROM categorie ORDER BY libelle ASC');
+        $stmt = $this->db->query('SELECT id, libelle FROM categorie WHERE deleted_at IS NULL ORDER BY libelle ASC');
         return $stmt->fetchAll();
     }
 
@@ -37,7 +37,7 @@ class LivreRepository
         $perPage = max(1, min(50, $perPage));
         $offset = ($page - 1) * $perPage;
 
-        $where = [];
+        $where = ['p.deleted_at IS NULL'];
         $params = [];
 
         if ($search !== '') {
@@ -117,7 +117,7 @@ class LivreRepository
             INNER JOIN marque a ON a.id = p.id_marque
             INNER JOIN categorie c ON c.id = p.id_categorie
             LEFT JOIN produit_stock ps ON ps.id_produit = p.id
-            WHERE p.id = :id
+            WHERE p.id = :id AND p.deleted_at IS NULL
         ";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':id' => $id]);

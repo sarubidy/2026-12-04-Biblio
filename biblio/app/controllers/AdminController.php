@@ -18,10 +18,12 @@ class AdminController
     public function dashboard(): void
     {
         AuthGuard::requireMinRole('administrateur');
+        $period = (string) (Flight::request()->query['period'] ?? '30');
 
         Flight::render('admin/dashboard', [
             'user' => AuthGuard::currentUser(),
-            'metrics' => $this->repo->getDashboardMetrics(),
+            'metrics' => $this->repo->getDashboardMetrics($period),
+            'period' => $period,
         ]);
     }
 

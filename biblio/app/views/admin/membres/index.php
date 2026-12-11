@@ -59,10 +59,16 @@ function roleBadgeClass($role) {
                     'created' => 'Membre créé avec succès.',
                     'updated' => 'Membre mis à jour avec succès.',
                     'deleted' => 'Membre supprimé avec succès.',
+                    'purged' => 'Membre supprimé définitivement.',
                     'forbidden' => 'Action refusée : vous ne pouvez pas supprimer votre propre compte.'
                 ];
                 echo htmlspecialchars($messages[$success] ?? 'Action effectuée.', ENT_QUOTES, 'UTF-8');
             ?>
+        </div>
+    <?php endif; ?>
+    <?php if (!empty($error)): ?>
+        <div class="alert alert-danger border-0 shadow-sm">
+            <?= htmlspecialchars((string)$error, ENT_QUOTES, 'UTF-8') ?>
         </div>
     <?php endif; ?>
 
@@ -138,6 +144,11 @@ function roleBadgeClass($role) {
                                 <form method="post" action="<?= BASE_URL ?>/admin/membres/<?= (int)$m['id'] ?>/delete" onsubmit="return confirm('Supprimer ce membre ?');" class="m-0">
                                     <button type="submit" class="btn btn-sm btn-outline-danger btn-soft">Supprimer</button>
                                 </form>
+                                <?php if (($user['role'] ?? '') === 'administrateur'): ?>
+                                    <form method="post" action="<?= BASE_URL ?>/admin/membres/<?= (int)$m['id'] ?>/purge" onsubmit="return confirm('Supprimer DÉFINITIVEMENT ce membre ? Cette action est irréversible.');" class="m-0">
+                                        <button type="submit" class="btn btn-sm btn-danger btn-soft" title="Suppression définitive (administrateur)">Purger</button>
+                                    </form>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>

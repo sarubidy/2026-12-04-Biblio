@@ -60,6 +60,11 @@
                                     <form method="POST" action="<?= BASE_URL ?>/gerant/categories/<?= (int)$c['id'] ?>/delete" onsubmit="return confirm('Supprimer cette catégorie ?');" class="m-0">
                                         <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
                                     </form>
+                                    <?php if (($user['role'] ?? '') === 'administrateur'): ?>
+                                        <form method="POST" action="<?= BASE_URL ?>/gerant/categories/<?= (int)$c['id'] ?>/purge" onsubmit="return confirm('Supprimer DÉFINITIVEMENT cette catégorie ? Cette action est irréversible.');" class="m-0 mt-1">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Suppression définitive (administrateur)">Purger</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
