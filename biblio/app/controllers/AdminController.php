@@ -25,6 +25,7 @@ class AdminController
             'metrics' => $this->repo->getDashboardMetrics(),
             'seuilStockBas' => $seuilStockBas,
             'produitsStockBas' => $this->repo->getLowStockProducts($seuilStockBas),
+            'commandesEnRetard' => $this->repo->getOverdueCommandLines(),
             'flash' => Flight::request()->query['msg'] ?? '',
             'error' => Flight::request()->query['err'] ?? '',
         ]);

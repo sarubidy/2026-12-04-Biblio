@@ -41,6 +41,12 @@ Flight::register('db', 'PDO', [
     $pdo->exec('CREATE TABLE IF NOT EXISTS parametre (cle VARCHAR(100) PRIMARY KEY, valeur VARCHAR(255) NOT NULL)');
     $pdo->exec("INSERT OR IGNORE INTO parametre (cle, valeur) VALUES ('stock_bas_seuil', '5')");
 
+    $commandeColumns = $pdo->query('PRAGMA table_info(commande)')->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('date_echeance', $commandeColumns, true)) {
+        $pdo->exec('ALTER TABLE commande ADD COLUMN date_echeance DATETIME NULL');
+        $pdo->exec("UPDATE commande SET date_echeance = datetime(date_commande, '+14 days') WHERE date_echeance IS NULL");
+    }
+
 });
 
 Flight::set('flight.views.path', __DIR__ . '/views');

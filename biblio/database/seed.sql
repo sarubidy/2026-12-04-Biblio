@@ -34,16 +34,16 @@ INSERT INTO membre (nom, prenoms, date_naissance, email, password_hash, telephon
     ('Rasoa', 'Lina', '1995-01-25', 'lina@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0342222222', 2);
 
 -- Commande 1 : Toky prend 2 produits le 2026-12-01 (1 clôturé le 2026-12-05, 1 en cours)
-INSERT INTO commande (date_commande, id_membre, nombre_produits) VALUES
-    ('2026-12-01 10:15:00', 1, 2);
+INSERT INTO commande (date_commande, date_echeance, id_membre, nombre_produits) VALUES
+    ('2026-12-01 10:15:00', '2026-12-15 10:15:00', 1, 2);
 
 INSERT INTO commande_ligne (id_commande, id_produit, date_retour) VALUES
     (1, 1, '2026-12-05 14:30:00'),
     (1, 2, NULL);
 
 -- Commande 2 : Mialy prend 1 produit le 2026-12-06 (en cours)
-INSERT INTO commande (date_commande, id_membre, nombre_produits) VALUES
-    ('2026-12-06 09:00:00', 2, 1);
+INSERT INTO commande (date_commande, date_echeance, id_membre, nombre_produits) VALUES
+    ('2026-12-06 09:00:00', '2026-12-20 09:00:00', 2, 1);
 
 INSERT INTO commande_ligne (id_commande, id_produit, date_retour) VALUES
     (2, 3, NULL);

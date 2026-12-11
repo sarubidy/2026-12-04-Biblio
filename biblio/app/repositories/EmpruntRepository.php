@@ -56,6 +56,7 @@ class EmpruntRepository
             SELECT
                 c.id AS emprunt_id,
                 c.date_commande AS date_emprunt,
+                c.date_echeance,
                 c.nombre_produits AS nombre_livre,
                 m.nom AS membre_nom,
                 m.prenoms AS membre_prenoms,
@@ -81,6 +82,7 @@ class EmpruntRepository
                 $grouped[$eid] = [
                     'id' => $eid,
                     'date_emprunt' => $row['date_emprunt'],
+                    'date_echeance' => $row['date_echeance'],
                     'nombre_livre' => (int) $row['nombre_livre'],
                     'membre' => trim($row['membre_nom'] . ' ' . $row['membre_prenoms']),
                     'telephone' => $row['membre_tel'],
@@ -121,7 +123,7 @@ class EmpruntRepository
                 }
             }
 
-            $insEmp = $this->db->prepare('INSERT INTO commande (date_commande, id_membre, nombre_produits) VALUES (datetime("now", "localtime"), :m, :nb)');
+            $insEmp = $this->db->prepare("INSERT INTO commande (date_commande, date_echeance, id_membre, nombre_produits) VALUES (datetime('now', 'localtime'), datetime('now', 'localtime', '+14 days'), :m, :nb)");
             $insEmp->execute([':m' => $membreId, ':nb' => count($livreIds)]);
             $empruntId = (int) $this->db->lastInsertId();
 
@@ -147,6 +149,7 @@ class EmpruntRepository
             SELECT
                 c.id AS emprunt_id,
                 c.date_commande AS date_emprunt,
+                c.date_echeance,
                 c.nombre_produits AS nombre_livre,
                 c.id_membre,
                 m.nom AS membre_nom,
@@ -174,6 +177,7 @@ class EmpruntRepository
         return [
             'id' => (int)$row['emprunt_id'],
             'date_emprunt' => $row['date_emprunt'],
+            'date_echeance' => $row['date_echeance'],
             'nombre_livre' => (int)$row['nombre_livre'],
             'membre' => trim($row['membre_nom'] . ' ' . $row['membre_prenoms']),
             'email' => $row['membre_email'],

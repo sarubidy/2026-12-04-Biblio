@@ -19,6 +19,32 @@
         <div class="col-md-3"><div class="card p-3 border-info"><h5>Utilisateurs</h5><h2><?= $metrics['total_membres'] ?></h2></div></div>
     </div>
 
+    <section class="card p-3 mb-4" aria-labelledby="titre-commandes-retard">
+        <h4 id="titre-commandes-retard" class="mb-3">⏰ Commandes en retard</h4>
+        <p>Durée de prêt appliquée : 14 jours après la date de commande. Une commande est en retard si elle n'est pas rendue à sa date d'échéance.</p>
+        <?php if (empty($commandesEnRetard)): ?>
+            <div class="alert alert-success mb-0" role="status"><span aria-hidden="true">✓ </span>Aucune commande en retard.</div>
+        <?php else: ?>
+            <div class="alert alert-warning" role="alert"><span aria-hidden="true">⚠ </span><strong><?= count($commandesEnRetard) ?> article<?= count($commandesEnRetard) > 1 ? 's' : '' ?> non rendu<?= count($commandesEnRetard) > 1 ? 's' : '' ?> après échéance.</strong></div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0">
+                    <thead class="table-light"><tr><th>Commande</th><th>Client</th><th>Produit</th><th>Date d'échéance</th><th>Statut</th></tr></thead>
+                    <tbody>
+                    <?php foreach ($commandesEnRetard as $commande): ?>
+                        <tr>
+                            <td><a href="<?= BASE_URL ?>/commandes/<?= (int) $commande['commande_id'] ?>">#<?= (int) $commande['commande_id'] ?></a></td>
+                            <td><?= htmlspecialchars(trim($commande['membre_nom'] . ' ' . ($commande['membre_prenoms'] ?? ''))) ?></td>
+                            <td><?= htmlspecialchars($commande['produit_nom']) ?></td>
+                            <td><?= htmlspecialchars($commande['date_echeance']) ?></td>
+                            <td><span class="badge bg-danger"><span aria-hidden="true">⏰ </span>En retard</span></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+
     <h4 class="mb-3">Valeur du stock et gains potentiels</h4>
     <div class="row g-3 mb-4">
         <div class="col-md-4"><div class="card p-3 border-secondary"><h6>Valeur d'achat du stock disponible</h6><h3><?= number_format($metrics['valeur_stock'], 2, ',', ' ') ?> Ar</h3></div></div>

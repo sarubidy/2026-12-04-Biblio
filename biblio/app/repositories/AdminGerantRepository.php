@@ -258,6 +258,22 @@ class AdminGerantRepository
         return $stmt->fetchAll();
     }
 
+    public function getOverdueCommandLines(): array
+    {
+        return $this->db->query("
+            SELECT c.id AS commande_id, c.date_echeance,
+                   m.nom AS membre_nom, m.prenoms AS membre_prenoms,
+                   p.nom AS produit_nom
+            FROM commande c
+            INNER JOIN membre m ON m.id = c.id_membre
+            INNER JOIN commande_ligne cl ON cl.id_commande = c.id
+            INNER JOIN produit p ON p.id = cl.id_produit
+            WHERE cl.date_retour IS NULL
+              AND datetime(c.date_echeance) < datetime('now', 'localtime')
+            ORDER BY datetime(c.date_echeance) ASC, c.id ASC
+        ")->fetchAll();
+    }
+
     public function getRoles(): array
     {
         return $this->db->query('SELECT id, nom FROM roles ORDER BY id ASC')->fetchAll();

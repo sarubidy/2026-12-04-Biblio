@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS membre (
 CREATE TABLE IF NOT EXISTS commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date_commande DATETIME NOT NULL,
+    date_echeance DATETIME NOT NULL,
     id_membre INTEGER NOT NULL,
     nombre_produits INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (id_membre) REFERENCES membre(id) ON DELETE CASCADE
