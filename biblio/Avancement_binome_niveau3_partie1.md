@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11-12-2026 |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [ok] | 11-12-2026 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [ok] | 11-12-2026 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ok] | 11-12-2026 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [ok] | 11-12-2026 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [ok] | 11-12-2026 | ETU 1 |
+| Message identique que le compte existe ou non | [ok] | 11-12-2026 | ETU 1 |
+| Limite du nombre de demandes par adresse ou par période | [ok] | 11-12-2026 | ETU 1 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : **30 minutes**. C'est assez pour consulter ses e-mails et choisir un mot de passe, tout en limitant la durée pendant laquelle un lien volé reste utilisable. Passé ce délai, le jeton est refusé et il faut refaire une demande.
+- Jeton stocké en clair ou haché, avec la raison : **haché avec SHA-256**. La base ne contient que l'empreinte du jeton ; le jeton en clair n'existe que dans le lien envoyé. Ainsi, une fuite de la base ne permet pas de réinitialiser les comptes.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : **envoi simulé**. Le lien est écrit dans `misc/password_resets.log` (dossier ignoré par Git). L'application n'a pas de serveur SMTP configuré ; ce fichier joue le rôle de boîte mail de test.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le jeton expire pour limiter la fenêtre pendant laquelle un lien intercepté ou oublié reste dangereux.
+Il ne doit servir qu'une fois car, après le changement de mot de passe, sa réutilisation permettrait à quelqu'un qui aurait encore le lien de reprendre le compte.
+Lors de l'utilisation, le jeton est marqué comme utilisé (`used_at`) et tous les autres jetons actifs du membre sont invalidés.
 
 ---
 

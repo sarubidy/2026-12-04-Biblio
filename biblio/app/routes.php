@@ -10,6 +10,7 @@ require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/AuthGuard.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
+require_once __DIR__ . '/repositories/PasswordResetRepository.php';
 
 use App\Services\AuthGuard;
 
@@ -24,6 +25,8 @@ Flight::route('POST /api/validate/register', ['AuthController', 'validateRegiste
 
 Flight::route('GET /forgot-password', ['AuthController', 'showForgotPassword']);
 Flight::route('POST /forgot-password', ['AuthController', 'postForgotPassword']);
+Flight::route('GET /reset-password', ['AuthController', 'showResetPassword']);
+Flight::route('POST /reset-password', ['AuthController', 'postResetPassword']);
 
 // Espace utilisateur connecté (tous rôles)
 Flight::route('GET /espace', ['EspaceController', 'index']);

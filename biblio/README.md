@@ -39,11 +39,20 @@ sqlite3 database/biblio.sqlite < database/migration_2026-12-11_deleted_at.sql
 
 > Une base recréée avec `schema.sql` contient déjà les colonnes `deleted_at` : ne pas relancer la migration.
 
+### Mettre à jour une base existante (réinitialisation de mot de passe)
+
+```bash
+sqlite3 database/biblio.sqlite < database/migration_2026-12-11_password_reset.sql
+```
+
+> Une base recréée avec `schema.sql` contient déjà la table `password_reset` : ne pas relancer la migration.
+
 Fichiers SQL :
 
 - `database/schema.sql` : structure des tables (avec `deleted_at` sur `produit`, `categorie` et `membre`)
 - `database/seed.sql` : données de test (rôles, membres, produits, catégories, mouvements)
 - `database/migration_2026-12-11_deleted_at.sql` : migration pour les anciennes bases
+- `database/migration_2026-12-11_password_reset.sql` : ajout de la table des jetons de réinitialisation
 - `database/2026-12-07-Biblio.sql` : ancien schéma « livres/emprunts », conservé pour historique et **non utilisé** par l'application actuelle
 
 ## Lancer le projet
@@ -70,6 +79,14 @@ Mot de passe pour tous les comptes : `password123`
 ## Fonctionnalités
 
 - **Authentification** : inscription, connexion, déconnexion (mots de passe hachés avec `password_hash` / `password_verify`)
+- **Mot de passe oublié** :
+  - page de demande : `/forgot-password`
+  - jeton aléatoire stocké **haché** (SHA-256), valable **30 minutes**
+  - lien de réinitialisation envoyé de façon **simulée** dans `misc/password_resets.log` (aucun SMTP requis)
+  - page de saisie du nouveau mot de passe : `/reset-password?token=...`
+  - jeton à **usage unique** : marqué `used_at` puis tous les autres jetons du compte sont invalidés
+  - même message affiché que le compte existe ou non (pas d'énumération des comptes)
+  - limite de **3 demandes par e-mail** et **10 par IP** sur 15 minutes
 - **Inscription / mot de passe oublié** : pages dédiées (`/register`, `/forgot-password`)
 - **Rôles & protection des routes** :
   - Visiteur (non connecté)
@@ -104,6 +121,8 @@ Mot de passe pour tous les comptes : `password123`
 - `/produits` : catalogue
 - `/register` : inscription
 - `/login` : connexion
+- `/forgot-password` : demande de réinitialisation
+- `/reset-password?token=...` : saisie du nouveau mot de passe
 - `/logout` : déconnexion
 - `/espace` : espace utilisateur connecté
 - `/profil` : profil (informations + mot de passe)
@@ -138,11 +157,24 @@ biblio/
 │   ├── schema.sql
 │   ├── seed.sql
 │   ├── migration_2026-12-11_deleted_at.sql
+│   ├── migration_2026-12-11_password_reset.sql
 │   └── biblio.sqlite
 ├── public/
 │   └── index.php
 └── vendor/
 ```
+
+## Réinitialisation de mot de passe (envoi simulé)
+
+Aucun serveur SMTP n'est configuré. Lorsqu'une demande est faite sur `/forgot-password`, le lien
+de réinitialisation est écrit dans `misc/password_resets.log` (dossier ignoré par Git) :
+
+```text
+[2026-12-11 10:00:00] destinataire=mialy@example.com lien=/reset-password?token=...
+```
+
+Copiez ce lien dans le navigateur pour arriver sur la page de saisie du nouveau mot de passe.
+Le jeton est valable 30 minutes et ne peut être utilisé qu'une seule fois.
 
 ## Note
 
