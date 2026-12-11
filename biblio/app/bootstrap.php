@@ -40,6 +40,16 @@ Flight::register('db', 'PDO', [
     $pdo->exec('CREATE INDEX IF NOT EXISTS idx_corbeille_journal_date ON corbeille_journal(date_action DESC)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS parametre (cle VARCHAR(100) PRIMARY KEY, valeur VARCHAR(255) NOT NULL)');
     $pdo->exec("INSERT OR IGNORE INTO parametre (cle, valeur) VALUES ('stock_bas_seuil', '5')");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS user_preference (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        membre_id INTEGER NOT NULL,
+        cle VARCHAR(100) NOT NULL,
+        valeur TEXT NOT NULL,
+        date_modification DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE (membre_id, cle),
+        FOREIGN KEY (membre_id) REFERENCES membre(id) ON DELETE CASCADE
+    )");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_user_preference_membre ON user_preference(membre_id)');
 
     $commandeColumns = $pdo->query('PRAGMA table_info(commande)')->fetchAll(PDO::FETCH_COLUMN, 1);
     if (!in_array('date_echeance', $commandeColumns, true)) {

@@ -41,6 +41,18 @@ CREATE TABLE IF NOT EXISTS membre (
     FOREIGN KEY (role_id) REFERENCES roles(id)
 );
 
+CREATE TABLE IF NOT EXISTS user_preference (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    membre_id INTEGER NOT NULL,
+    cle VARCHAR(100) NOT NULL,
+    valeur TEXT NOT NULL,
+    date_modification DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (membre_id, cle),
+    FOREIGN KEY (membre_id) REFERENCES membre(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_preference_membre ON user_preference(membre_id);
+
 CREATE TABLE IF NOT EXISTS commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date_commande DATETIME NOT NULL,
