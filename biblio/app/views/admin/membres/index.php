@@ -66,25 +66,58 @@ function roleBadgeClass($role) {
         </div>
     <?php endif; ?>
 
+    <?php
+    $filters = ($filters ?? []) + ['q' => '', 'role' => '', 'sort' => 'id', 'dir' => 'DESC'];
+    $hasFilters = $filters['q'] !== '' || $filters['role'] !== '';
+    // En-tête triable : un clic sur la colonne active inverse le sens, filtres conservés
+    $th = function (string $key, string $label) use ($filters) {
+        $actif = $filters['sort'] === $key;
+        $next = $actif && $filters['dir'] === 'ASC' ? 'DESC' : 'ASC';
+        $href = BASE_URL . '/admin/membres?' . http_build_query(array_merge($filters, ['sort' => $key, 'dir' => $next]));
+        $arrow = $actif ? ($filters['dir'] === 'ASC' ? ' ▲' : ' ▼') : '';
+        $aria = $actif ? ' aria-sort="' . ($filters['dir'] === 'ASC' ? 'ascending' : 'descending') . '"' : '';
+        return '<th' . $aria . '><a class="text-decoration-none text-reset" href="' . htmlspecialchars($href) . '">' . $label . $arrow . '</a></th>';
+    };
+    ?>
     <div class="card card-soft">
         <div class="card-body border-bottom bg-white">
-            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
                 <div>
                     <h2 class="h5 mb-1">Liste des membres</h2>
-                    <div class="text-muted small"><?= count($membres ?? []) ?> compte(s)</div>
                 </div>
             </div>
+            <form method="GET" action="<?= BASE_URL ?>/admin/membres" class="row g-2" data-live-search data-live-target="#results">
+                <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort']) ?>">
+                <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir']) ?>">
+                <div class="col-md-6">
+                    <input type="search" name="q" class="form-control" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Nom, prénoms, email ou téléphone..." autocomplete="off">
+                </div>
+                <div class="col-md-3">
+                    <select name="role" class="form-select" onchange="this.form.requestSubmit()">
+                        <option value="">Tous les rôles</option>
+                        <?php foreach (($roles ?? []) as $r): ?>
+                            <option value="<?= (int)$r['id'] ?>" <?= (int)$filters['role'] === (int)$r['id'] ? 'selected' : '' ?>><?= htmlspecialchars($r['nom']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-1">
+                    <button class="btn btn-primary w-100" type="submit">Filtrer</button>
+                    <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/admin/membres">Reset</a>
+                </div>
+            </form>
         </div>
+        <div id="results">
+        <div class="px-3 py-2 text-muted small border-bottom"><?= count($membres ?? []) ?> compte(s)<?= $hasFilters ? ' correspondant aux filtres' : '' ?></div>
         <div class="table-responsive">
             <table class="table table-hover mb-0 align-middle">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Nom</th>
-                        <th>Prénoms</th>
-                        <th>Email</th>
-                        <th>Téléphone</th>
-                        <th>Rôle</th>
+                        <?= $th('id', 'ID') ?>
+                        <?= $th('nom', 'Nom') ?>
+                        <?= $th('prenoms', 'Prénoms') ?>
+                        <?= $th('email', 'Email') ?>
+                        <?= $th('telephone', 'Téléphone') ?>
+                        <?= $th('role', 'Rôle') ?>
                         <th style="min-width: 170px;">Actions</th>
                     </tr>
                 </thead>
@@ -110,12 +143,22 @@ function roleBadgeClass($role) {
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($membres)): ?>
-                    <tr><td colspan="7" class="text-center text-muted py-5">Aucun membre pour le moment.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-5">
+                        <?php if ($hasFilters): ?>
+                            <strong class="d-block mb-1">Aucun membre trouvé</strong>
+                            Aucun compte ne correspond à votre recherche ou au rôle choisi.<br>
+                            <a class="btn btn-outline-secondary btn-sm mt-3" href="<?= BASE_URL ?>/admin/membres">Réinitialiser les filtres</a>
+                        <?php else: ?>
+                            Aucun membre pour le moment.
+                        <?php endif; ?>
+                    </td></tr>
                 <?php endif; ?>
                 </tbody>
             </table>
         </div>
+        </div>
     </div>
 </div>
+<script src="<?= BASE_URL ?>/assets/js/search-debounce.js"></script>
 </body>
 </html>

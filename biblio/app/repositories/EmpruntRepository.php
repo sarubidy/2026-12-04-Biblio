@@ -9,9 +9,50 @@ class EmpruntRepository
 {
     public function __construct(private PDO $db) {}
 
-    public function getAllWithLignes(): array
+    /**
+     * @param array $filters statut ('en_cours'|'cloturee'), du / au (Y-m-d), categorie (id),
+     *                       sort ('date'|'numero'|'client'|'nb_produits'|'statut'), dir ('ASC'|'DESC')
+     */
+    public function getAllWithLignes(array $filters = []): array
     {
-        $rows = $this->db->query("
+        $where = [];
+        $params = [];
+
+        // En cours = au moins une ligne non clôturée ; clôturée = toutes les lignes clôturées
+        if (($filters['statut'] ?? '') === 'en_cours') {
+            $where[] = 'EXISTS (SELECT 1 FROM commande_ligne x WHERE x.id_commande = c.id AND x.date_retour IS NULL)';
+        } elseif (($filters['statut'] ?? '') === 'cloturee') {
+            $where[] = 'NOT EXISTS (SELECT 1 FROM commande_ligne x WHERE x.id_commande = c.id AND x.date_retour IS NULL)';
+        }
+        if (!empty($filters['du'])) {
+            $where[] = 'date(c.date_commande) >= :du';
+            $params[':du'] = $filters['du'];
+        }
+        if (!empty($filters['au'])) {
+            $where[] = 'date(c.date_commande) <= :au';
+            $params[':au'] = $filters['au'];
+        }
+        // Commandes contenant au moins un produit de la catégorie
+        if (!empty($filters['categorie'])) {
+            $where[] = 'EXISTS (SELECT 1 FROM commande_ligne y INNER JOIN produit py ON py.id = y.id_produit
+                                WHERE y.id_commande = c.id AND py.id_categorie = :cat)';
+            $params[':cat'] = (int) $filters['categorie'];
+        }
+        $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        // Tri : colonnes autorisées uniquement (jamais de valeur brute dans le SQL)
+        $sortable = [
+            'date' => 'c.date_commande',
+            'numero' => 'c.id',
+            'client' => 'm.nom COLLATE NOCASE {dir}, m.prenoms COLLATE NOCASE', // {dir} : sens aussi sur la 1re colonne
+            'nb_produits' => 'c.nombre_produits',
+            'statut' => '(SELECT COUNT(*) FROM commande_ligne o WHERE o.id_commande = c.id AND o.date_retour IS NULL)',
+        ];
+        $orderBy = $sortable[$filters['sort'] ?? 'date'] ?? $sortable['date'];
+        $orderDir = strtoupper((string) ($filters['dir'] ?? 'DESC')) === 'ASC' ? 'ASC' : 'DESC';
+        $orderBy = str_replace('{dir}', $orderDir, $orderBy);
+
+        $stmt = $this->db->prepare("
             SELECT
                 c.id AS emprunt_id,
                 c.date_commande AS date_emprunt,
@@ -27,8 +68,11 @@ class EmpruntRepository
             INNER JOIN membre m ON m.id = c.id_membre
             INNER JOIN commande_ligne cl ON cl.id_commande = c.id
             INNER JOIN produit p ON p.id = cl.id_produit
-            ORDER BY c.date_commande DESC, cl.id ASC
-        ")->fetchAll();
+            $whereSql
+            ORDER BY $orderBy $orderDir, c.id DESC, cl.id ASC
+        ");
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll();
 
         $grouped = [];
         foreach ($rows as $row) {

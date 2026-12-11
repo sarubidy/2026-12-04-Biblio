@@ -10,9 +10,11 @@
 <div class="container pb-5">
     <h2 class="mb-3">Catalogue des produits</h2>
 
-    <form method="GET" action="<?= BASE_URL ?>/produits" class="row g-2 mb-3">
+    <form method="GET" action="<?= BASE_URL ?>/produits" class="row g-2 mb-3" data-live-search data-live-target="#results">
+        <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort']) ?>">
+        <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir']) ?>">
         <div class="col-md-4">
-            <input type="text" name="q" class="form-control" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Nom du produit ou marque...">
+            <input type="search" name="q" class="form-control" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Nom du produit ou marque..." autocomplete="off">
         </div>
         <div class="col-md-3">
             <select name="categorie" class="form-select">
@@ -36,8 +38,35 @@
         </div>
     </form>
 
+    <div id="results">
     <?php if (empty($pagination['items'])): ?>
-        <div class="alert alert-warning">Aucun produit ne correspond à votre recherche.</div>
+        <?php
+        // Critères actifs, affichés dans le message pour expliquer l'absence de résultat
+        $actifs = [];
+        if ($filters['q'] !== '') {
+            $actifs[] = 'recherche « ' . htmlspecialchars($filters['q']) . ' »';
+        }
+        foreach ($categories as $c) {
+            if ((int) $filters['categorie'] === (int) $c['id']) {
+                $actifs[] = 'catégorie « ' . htmlspecialchars($c['libelle']) . ' »';
+            }
+        }
+        foreach ($auteurs as $a) {
+            if ((int) $filters['auteur'] === (int) $a['id']) {
+                $actifs[] = 'marque « ' . htmlspecialchars(trim($a['nom'] . ' ' . $a['prenoms'])) . ' »';
+            }
+        }
+        ?>
+        <div class="alert alert-warning text-center py-4" role="status">
+            <h5 class="alert-heading mb-2">Aucun produit trouvé</h5>
+            <?php if ($actifs): ?>
+                <p class="mb-2">Aucun produit ne correspond à : <?= implode(', ', $actifs) ?>.</p>
+                <p class="small mb-3">Vérifiez l'orthographe, essayez des mots plus courts ou retirez un filtre.</p>
+                <a class="btn btn-outline-secondary btn-sm" href="<?= BASE_URL ?>/produits">Réinitialiser les filtres</a>
+            <?php else: ?>
+                <p class="mb-0">Le catalogue est vide pour le moment.</p>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="table-responsive bg-white rounded shadow-sm">
             <table class="table table-hover mb-0">
@@ -76,7 +105,9 @@
             </div>
         </nav>
     <?php endif; ?>
+    </div>
 </div>
 <script src="<?= BASE_URL ?>/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="<?= BASE_URL ?>/assets/js/search-debounce.js"></script>
 </body>
 </html>
