@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (e) {
         if (e.name === "AbortError") return;
         if (e instanceof TypeError || !navigator.onLine) {
-          window.dispatchEvent(new Event("app:network-error"));
+          window.dispatchEvent(new CustomEvent("app:network-error", { detail: { form } }));
           return;
         }
         form.submit(); // repli : rechargement classique

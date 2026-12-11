@@ -87,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } catch (err) {
       if (err instanceof TypeError || !navigator.onLine) {
-        window.dispatchEvent(new Event("app:network-error"));
+        window.dispatchEvent(new CustomEvent("app:network-error", { detail: { form } }));
         setStatus("warning", "La validation n’a pas pu être envoyée. Vérifiez votre connexion puis réessayez.");
         return;
       }
