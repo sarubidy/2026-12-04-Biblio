@@ -179,12 +179,12 @@ ORDER BY jour ASC;
 
 ## Étape 7 : Profil et paramètres
 
-- [ok] Modification du nom et de l'e-mail
+- [ok] Modification du nom, des prénoms et du téléphone (l'e-mail passe par une vérification)
 - [ok] Changement de mot de passe avec saisie de l'ancien
 - [ok] Aucun champ « rôle » accepté dans une requête de profil
 - [ok] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** Connecté avec `toky@example.com` (utilisateur, id 1), envoi d'un `POST /profil` contenant `role=administrateur` : la réponse est 200, mais la base conserve `role_id = 1` (utilisateur). Le contrôleur ne lit jamais de champ `role` et `updateProfile()` ne met à jour que nom, prénoms, e-mail et téléphone. Un ancien mot de passe incorrect affiche « L'ancien mot de passe est incorrect. » et un nouveau mot de passe valide est bien enregistré (haché).
+**Résultat du test :** Connecté avec `toky@example.com` (utilisateur, id 1), envoi d'un `POST /profil` contenant `role=administrateur` : la réponse est 200, mais la base conserve `role_id = 1` (utilisateur). Le contrôleur ne lit jamais de champ `role` et `updateProfile()` ne met à jour que nom, prénoms et téléphone ; un changement d'e-mail est stocké en attente et doit être confirmé sur la nouvelle adresse avant remplacement. Un ancien mot de passe incorrect affiche « L'ancien mot de passe est incorrect. » et un nouveau mot de passe valide est bien enregistré (haché).
 
 ---
 

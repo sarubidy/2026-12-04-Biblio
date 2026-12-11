@@ -12,6 +12,7 @@
 <?php
 $error = $error ?? '';
 $email = $email ?? '';
+$unverified = $unverified ?? false;
 ?>
 
     <div class="login-page">
@@ -30,6 +31,13 @@ $email = $email ?? '';
                 <?php if (!empty($error)): ?>
                     <div class="alert alert-danger" role="alert">
                         <?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                <?php endif; ?>
+                <?php if (!empty($unverified)): ?>
+                    <div class="alert alert-warning" role="alert">
+                        <a href="<?= BASE_URL ?>/verify-email/resend?email=<?= urlencode($email) ?>">
+                            Renvoyer le lien de vérification
+                        </a>
                     </div>
                 <?php endif; ?>
 

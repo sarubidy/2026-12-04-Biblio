@@ -29,11 +29,11 @@ INSERT INTO produit (nom, prix, id_marque, id_categorie) VALUES
 
 -- Mot de passe par défaut pour les comptes de test : password123
 -- Rôles du projet : Visiteur (non connecté), Utilisateur, Gestionnaire, Administrateur
-INSERT INTO membre (nom, prenoms, date_naissance, email, password_hash, telephone, role_id) VALUES
-    ('Andria', 'Toky', '2003-02-14', 'toky@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0345267648', 1),
-    ('Rabe', 'Mialy', '2004-09-30', 'mialy@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0329159051', 3),
-    ('Rakoto', 'Nivo', '1998-06-10', 'nivo@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0341111111', 1),
-    ('Rasoa', 'Lina', '1995-01-25', 'lina@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0342222222', 2);
+INSERT INTO membre (nom, prenoms, date_naissance, email, password_hash, telephone, role_id, email_verified_at) VALUES
+    ('Andria', 'Toky', '2003-02-14', 'toky@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0345267648', 1, datetime('now','localtime')),
+    ('Rabe', 'Mialy', '2004-09-30', 'mialy@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0329159051', 3, datetime('now','localtime')),
+    ('Rakoto', 'Nivo', '1998-06-10', 'nivo@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0341111111', 1, datetime('now','localtime')),
+    ('Rasoa', 'Lina', '1995-01-25', 'lina@example.com', '$2y$10$Fbj6XiFHP46WT29zV2ijXugvjAJ/52NP/fVTxhHEDVlBdVbFfrt3.', '0342222222', 2, datetime('now','localtime'));
 
 -- Commande 1 : Toky (draft/validated historique) - 2 produits
 INSERT INTO commande (date_commande, id_membre, nombre_produits, statut, total) VALUES

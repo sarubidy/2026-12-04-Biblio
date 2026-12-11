@@ -34,7 +34,13 @@ function cls_invalid($errors, $field){ return ($errors[$field] ?? '') !== '' ? '
             <div class="login-body">
 
                 <?php if (!empty($success)): ?>
-                    <div class="alert alert-success rounded-3">Inscription réussie ✅</div>
+                    <div class="alert alert-success rounded-3">
+                        Inscription réussie. Un lien de vérification a été envoyé à votre adresse e-mail.
+                        Vous pourrez vous connecter après avoir cliqué sur ce lien.
+                        <div class="mt-2 small">
+                            <a href="<?= BASE_URL ?>/verify-email/resend">Je n'ai pas reçu le lien</a>
+                        </div>
+                    </div>
                 <?php endif; ?>
 
                 <form id="registerForm" method="post" action="<?= BASE_URL ?>/register"

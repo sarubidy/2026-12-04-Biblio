@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11-12-2026 |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11-12-2026 |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -75,16 +75,16 @@ Lors de l'utilisation, le jeton est marqué comme utilisé (`used_at`) et tous l
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ok] | 11-12-2026 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [ok] | 11-12-2026 | ETU 1 |
+| Renvoi possible du lien | [ok] | 11-12-2026 | ETU 1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [ok] | 11-12-2026 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ok] | 11-12-2026 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [ok] | 11-12-2026 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+La connexion est **entièrement bloquée** tant que `email_verified_at` est vide : l'utilisateur voit un message clair et un lien pour renvoyer la vérification. Ce choix est le plus simple à sécuriser, car aucune fonction sensible (commandes, profil, administration) n'est accessible avec une adresse non prouvée. Les comptes déjà présents avant l'ajout de la fonctionnalité, ainsi que les comptes créés par un administrateur, sont marqués comme vérifiés pour ne pas être bloqués. Les jetons de vérification sont hachés (SHA-256), valables 24 heures et à usage unique. Pour un changement d'adresse, l'ancienne adresse reste active jusqu'au clic sur le lien envoyé à la nouvelle adresse ; l'email n'est remplacé qu'après cette confirmation.
 
 ---
 

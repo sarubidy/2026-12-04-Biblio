@@ -11,6 +11,8 @@ require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/services/AuthGuard.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/PasswordResetRepository.php';
+require_once __DIR__ . '/repositories/EmailVerificationRepository.php';
+require_once __DIR__ . '/services/EmailVerificationService.php';
 
 use App\Services\AuthGuard;
 
@@ -27,6 +29,11 @@ Flight::route('GET /forgot-password', ['AuthController', 'showForgotPassword']);
 Flight::route('POST /forgot-password', ['AuthController', 'postForgotPassword']);
 Flight::route('GET /reset-password', ['AuthController', 'showResetPassword']);
 Flight::route('POST /reset-password', ['AuthController', 'postResetPassword']);
+
+Flight::route('GET /verify-email/resend', ['AuthController', 'showResendVerification']);
+Flight::route('POST /verify-email/resend', ['AuthController', 'postResendVerification']);
+Flight::route('POST /verify-email/resend-change', ['AuthController', 'postResendChangeVerification']);
+Flight::route('GET /verify-email', ['AuthController', 'verifyEmail']);
 
 // Espace utilisateur connecté (tous rôles)
 Flight::route('GET /espace', ['EspaceController', 'index']);

@@ -16,6 +16,7 @@
 </head>
 <body>
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
+<?php $pendingEmail = $pendingEmail ?? null; ?>
 <div class="page-wrap">
     <div class="mb-4">
         <h1 class="h3 fw-bold mb-1">Mon profil</h1>
@@ -27,6 +28,17 @@
     <?php endif; ?>
     <?php if (!empty($errors['_global'])): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($errors['_global'], ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
+    <?php if (!empty($pendingEmail)): ?>
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                Changement d'adresse en attente : <strong><?= htmlspecialchars($pendingEmail, ENT_QUOTES, 'UTF-8') ?></strong>.
+                Votre adresse actuelle reste active jusqu'à la confirmation.
+            </div>
+            <form method="post" action="<?= BASE_URL ?>/verify-email/resend-change" class="mb-0">
+                <button type="submit" class="btn btn-sm btn-outline-dark">Renvoyer le lien</button>
+            </form>
+        </div>
     <?php endif; ?>
 
     <div class="row g-4">
@@ -47,6 +59,7 @@
                     <div class="mb-3">
                         <label class="form-label fw-semibold" for="email">E-mail</label>
                         <input class="form-control" type="email" id="email" name="email" value="<?= htmlspecialchars($user['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>" required>
+                        <div class="form-text">Une nouvelle adresse devra être confirmée par e-mail avant de remplacer l'ancienne.</div>
                         <?php if (!empty($errors['email'])): ?><div class="text-danger small mt-1"><?= htmlspecialchars($errors['email'], ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
                     </div>
                     <div class="mb-3">

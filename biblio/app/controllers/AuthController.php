@@ -1,4 +1,7 @@
 <?php
+
+use App\Services\AuthGuard;
+
 class AuthController {
 
   public static function showRegister() {
@@ -63,7 +66,19 @@ class AuthController {
     $res = Validator::validateRegister($input, $repo);
 
     if ($res['ok']) {
-      $svc->register($res['values'], (string)$input['password']);
+      $id = (int)$svc->register($res['values'], (string)$input['password']);
+
+      // L'adresse n'est pas encore vérifiée : on envoie (simule) un lien de confirmation.
+      try {
+        self::issueVerification(
+          $id,
+          (string)$res['values']['email'],
+          EmailVerificationRepository::PURPOSE_REGISTRATION
+        );
+      } catch (Throwable $e) {
+        self::appendEmailLog('erreur inscription id=' . $id . ' : ' . $e->getMessage());
+      }
+
       Flight::render('auth/register', [
         'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
         'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
@@ -99,6 +114,16 @@ class AuthController {
   private static function sendResetLink(string $email, string $token): void {
     $link = BASE_URL . '/reset-password?token=' . urlencode($token);
     self::appendResetLog("destinataire={$email} lien={$link}");
+  }
+
+  /** Journal des e-mails de vérification (dossier misc/, ignoré par git). */
+  private static function appendEmailLog(string $message): void {
+    EmailVerificationService::appendLog($message);
+  }
+
+  /** Crée un jeton neuf et invalide les anciens du même type pour ce membre. */
+  private static function issueVerification(int $membreId, string $email, string $purpose): void {
+    EmailVerificationService::issue(Flight::db(), $membreId, $email, $purpose);
   }
 
   public static function showForgotPassword() {
@@ -235,5 +260,164 @@ class AuthController {
       'errors' => $errors,
       'success' => true
     ]);
+  }
+
+  /** Page de résultat après clic sur un lien de vérification. */
+  public static function verifyEmail() {
+    $token = trim((string)(Flight::request()->query['token'] ?? ''));
+    $repo = new EmailVerificationRepository(Flight::db());
+
+    $row = null;
+    if ($token !== '' && preg_match('/^[a-f0-9]{64}$/i', $token)) {
+      $row = $repo->findValidByTokenHash(hash('sha256', $token));
+    }
+
+    if (!$row) {
+      Flight::render('auth/verify_email', [
+        'success' => false,
+        'invalid' => true,
+        'message' => 'Ce lien de vérification est invalide ou a expiré. Vous pouvez demander un nouveau lien.',
+        'email' => '',
+      ]);
+      return;
+    }
+
+    $membreId = (int)$row['id_membre'];
+    $purpose = (string)$row['purpose'];
+    $userRepo = new UserRepository(Flight::db());
+
+    try {
+      if ($purpose === EmailVerificationRepository::PURPOSE_REGISTRATION) {
+        $userRepo->markEmailVerified($membreId);
+        $repo->consume((int)$row['id'], $membreId, $purpose);
+        $message = 'Votre adresse e-mail est maintenant vérifiée. Vous pouvez vous connecter.';
+      } elseif ($purpose === EmailVerificationRepository::PURPOSE_CHANGE) {
+        $newEmail = strtolower(trim((string)$row['email']));
+
+        if ($userRepo->emailExists($newEmail, $membreId)) {
+          $repo->consume((int)$row['id'], $membreId, $purpose);
+          Flight::render('auth/verify_email', [
+            'success' => false,
+            'invalid' => false,
+            'message' => 'Cette adresse e-mail est déjà utilisée par un autre compte. Le changement n\'a pas été appliqué.',
+            'email' => '',
+          ]);
+          return;
+        }
+
+        $userRepo->updateEmailVerified($membreId, $newEmail);
+        $repo->consume((int)$row['id'], $membreId, $purpose);
+
+        if (session_status() === PHP_SESSION_NONE) {
+          session_start();
+        }
+        if (isset($_SESSION['user']['id']) && (int)$_SESSION['user']['id'] === $membreId) {
+          $_SESSION['user']['email'] = $newEmail;
+        }
+
+        $message = 'Votre nouvelle adresse e-mail a été vérifiée et remplace maintenant l\'ancienne.';
+      } else {
+        $repo->consume((int)$row['id'], $membreId, $purpose);
+        Flight::render('auth/verify_email', [
+          'success' => false,
+          'invalid' => true,
+          'message' => 'Ce type de vérification est inconnu.',
+          'email' => '',
+        ]);
+        return;
+      }
+    } catch (Throwable $e) {
+      self::appendEmailLog('erreur verification id=' . $membreId . ' : ' . $e->getMessage());
+      Flight::render('auth/verify_email', [
+        'success' => false,
+        'invalid' => false,
+        'message' => 'Une erreur est survenue pendant la vérification. Veuillez réessayer.',
+        'email' => '',
+      ]);
+      return;
+    }
+
+    Flight::render('auth/verify_email', [
+      'success' => true,
+      'invalid' => false,
+      'message' => $message,
+      'email' => (string)$row['email'],
+    ]);
+  }
+
+  public static function showResendVerification() {
+    $email = trim((string)(Flight::request()->query['email'] ?? ''));
+
+    Flight::render('auth/resend_verification', [
+      'values' => ['email' => $email],
+      'errors' => ['email' => '', '_global' => ''],
+      'success' => false,
+    ]);
+  }
+
+  public static function postResendVerification() {
+    $req = Flight::request();
+    $email = strtolower(trim((string)($req->data->email ?? '')));
+    $values = ['email' => $email];
+    $errors = ['email' => '', '_global' => ''];
+
+    if ($email === '') {
+      $errors['email'] = "L'email est obligatoire.";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+      $errors['email'] = "L'email n'est pas valide.";
+    }
+
+    if ($errors['email'] !== '') {
+      Flight::render('auth/resend_verification', [
+        'values' => $values,
+        'errors' => $errors,
+        'success' => false,
+      ]);
+      return;
+    }
+
+    $userRepo = new UserRepository(Flight::db());
+    $user = $userRepo->findByEmail($email);
+
+    // Même réponse que le compte existe ou non : pas d'énumération des adresses.
+    if ($user && empty($user['email_verified_at'])) {
+      try {
+        self::issueVerification(
+          (int)$user['id'],
+          (string)$user['email'],
+          EmailVerificationRepository::PURPOSE_REGISTRATION
+        );
+      } catch (Throwable $e) {
+        self::appendEmailLog('erreur renvoi verification id=' . $user['id'] . ' : ' . $e->getMessage());
+      }
+    }
+
+    Flight::render('auth/resend_verification', [
+      'values' => ['email' => ''],
+      'errors' => ['email' => '', '_global' => ''],
+      'success' => true,
+    ]);
+  }
+
+  /** Renvoie le lien de confirmation d'un changement d'adresse (utilisateur connecté). */
+  public static function postResendChangeVerification() {
+    AuthGuard::requireLogin();
+    $user = AuthGuard::currentUser();
+    $repo = new EmailVerificationRepository(Flight::db());
+    $pending = $repo->findPendingChangeForMember((int)$user['id']);
+
+    if ($pending) {
+      try {
+        self::issueVerification(
+          (int)$user['id'],
+          (string)$pending['email'],
+          EmailVerificationRepository::PURPOSE_CHANGE
+        );
+      } catch (Throwable $e) {
+        self::appendEmailLog('erreur renvoi changement id=' . $user['id'] . ' : ' . $e->getMessage());
+      }
+    }
+
+    Flight::redirect(BASE_URL . '/profil');
   }
 }

@@ -103,7 +103,7 @@ class AdminMembreController
             return;
         }
 
-        $repo->create($res['values']['nom'], $res['values']['prenom'], $res['values']['email'], password_hash($data['password'], PASSWORD_DEFAULT), $res['values']['telephone'], $data['role_id']);
+        $repo->create($res['values']['nom'], $res['values']['prenom'], $res['values']['email'], password_hash($data['password'], PASSWORD_DEFAULT), $res['values']['telephone'], $data['role_id'], date('Y-m-d H:i:s'));
         Flight::redirect(BASE_URL . '/admin/membres?success=created');
     }
 

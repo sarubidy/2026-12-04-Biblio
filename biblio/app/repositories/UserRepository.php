@@ -8,27 +8,28 @@ class UserRepository {
 
   public function emailExists($email, $excludeId = null) {
     if ($excludeId !== null) {
-      $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? AND id <> ? AND deleted_at IS NULL LIMIT 1");
+      $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE LOWER(email) = LOWER(?) AND id <> ? AND deleted_at IS NULL LIMIT 1");
       $st->execute([(string)$email, (int)$excludeId]);
     } else {
-      $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? AND deleted_at IS NULL LIMIT 1");
+      $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE LOWER(email) = LOWER(?) AND deleted_at IS NULL LIMIT 1");
       $st->execute([(string)$email]);
     }
     return (bool)$st->fetchColumn();
   }
 
-  public function create($nom, $prenom, $email, $hash, $telephone, $roleId = 1) {
+  public function create($nom, $prenom, $email, $hash, $telephone, $roleId = 1, $emailVerifiedAt = null) {
     $st = $this->pdo->prepare("
-      INSERT INTO membre (nom, prenoms, email, password_hash, telephone, role_id)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO membre (nom, prenoms, email, password_hash, telephone, role_id, email_verified_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     ");
     $st->execute([
       (string)$nom,
       (string)$prenom,
-      (string)$email,
+      strtolower((string)$email),
       (string)$hash,
       (string)$telephone,
-      (int)$roleId
+      (int)$roleId,
+      $emailVerifiedAt
     ]);
     return $this->pdo->lastInsertId();
   }
@@ -38,7 +39,7 @@ class UserRepository {
       SELECT m.*, r.nom AS role
       FROM membre m
       LEFT JOIN roles r ON r.id = m.role_id
-      WHERE m.email = ? AND m.deleted_at IS NULL
+      WHERE LOWER(m.email) = LOWER(?) AND m.deleted_at IS NULL
       LIMIT 1
     ");
     $st->execute([(string)$email]);
@@ -51,7 +52,7 @@ class UserRepository {
       SELECT m.*, r.nom AS role
       FROM membre m
       LEFT JOIN roles r ON r.id = m.role_id
-      WHERE m.email = ? AND m.telephone = ? AND m.deleted_at IS NULL
+      WHERE LOWER(m.email) = LOWER(?) AND m.telephone = ? AND m.deleted_at IS NULL
       LIMIT 1
     ");
     $st->execute([(string)$email, (string)$telephone]);
@@ -137,33 +138,51 @@ class UserRepository {
   public function update($id, $nom, $prenom, $email, $telephone, $roleId) {
     $st = $this->pdo->prepare("
       UPDATE membre
-      SET nom = ?, prenoms = ?, email = ?, telephone = ?, role_id = ?
+      SET nom = ?, prenoms = ?, email = ?, telephone = ?, role_id = ?,
+          email_verified_at = datetime('now')
       WHERE id = ? AND deleted_at IS NULL
     ");
     return $st->execute([
       (string)$nom,
       (string)$prenom,
-      (string)$email,
+      strtolower((string)$email),
       (string)$telephone,
       (int)$roleId,
       (int)$id
     ]);
   }
 
-  public function updateProfile($id, $nom, $prenom, $email, $telephone) {
-    // IMPORTANT: ne met jamais à jour role_id ici (profil utilisateur).
+  public function updateProfile($id, $nom, $prenom, $telephone) {
+    // L'email n'est pas modifié ici : un changement d'adresse doit être vérifié avant remplacement.
     $st = $this->pdo->prepare("
       UPDATE membre
-      SET nom = ?, prenoms = ?, email = ?, telephone = ?
+      SET nom = ?, prenoms = ?, telephone = ?
       WHERE id = ? AND deleted_at IS NULL
     ");
     return $st->execute([
       (string)$nom,
       (string)$prenom,
-      (string)$email,
       (string)$telephone,
       (int)$id
     ]);
+  }
+
+  /** Applique une nouvelle adresse e-mail après vérification du lien. */
+  public function updateEmailVerified($id, $email) {
+    $st = $this->pdo->prepare("
+      UPDATE membre
+      SET email = ?, email_verified_at = datetime('now')
+      WHERE id = ? AND deleted_at IS NULL
+    ");
+    return $st->execute([strtolower((string)$email), (int)$id]);
+  }
+
+  public function markEmailVerified($id) {
+    $st = $this->pdo->prepare("
+      UPDATE membre SET email_verified_at = datetime('now')
+      WHERE id = ? AND deleted_at IS NULL
+    ");
+    return $st->execute([(int)$id]);
   }
 
   public function delete($id) {
@@ -184,7 +203,7 @@ class UserRepository {
   }
 
   public function emailExistsExceptId($email, $id) {
-    $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE email = ? AND id <> ? AND deleted_at IS NULL LIMIT 1");
+    $st = $this->pdo->prepare("SELECT 1 FROM membre WHERE LOWER(email) = LOWER(?) AND id <> ? AND deleted_at IS NULL LIMIT 1");
     $st->execute([(string)$email, (int)$id]);
     return (bool)$st->fetchColumn();
   }
