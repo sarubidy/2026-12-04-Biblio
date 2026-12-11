@@ -43,7 +43,7 @@
 
     <?php
     $filters += ['q' => '', 'categorie' => null, 'auteur' => null, 'statut' => '', 'sort' => 'id', 'dir' => 'DESC'];
-    $hasFilters = $filters['q'] !== '' || $filters['categorie'] || $filters['auteur'] || $filters['statut'] !== '';
+    $hasFilters = $filters['q'] !== '' || $filters['categorie'] || $filters['auteur'] || $filters['statut'] !== '' || $filters['stock_max'] !== null;
     $retour = http_build_query(array_filter(array_merge($filters, ['page' => $pagination['page']]), fn($v) => $v !== '' && $v !== null));
     // En-tête triable : clic sur la colonne active = inverse le sens ; filtres conservés, retour page 1
     $th = function (string $key, string $label) use ($filters) {
@@ -58,6 +58,7 @@
     <form method="GET" action="<?= BASE_URL ?>/gerant/produits" class="row g-2 mb-3" data-live-search data-live-target="#results">
         <input type="hidden" name="sort" value="<?= htmlspecialchars($filters['sort']) ?>">
         <input type="hidden" name="dir" value="<?= htmlspecialchars($filters['dir']) ?>">
+        <?php if ($filters['stock_max'] !== null): ?><input type="hidden" name="stock_max" value="<?= (int) $filters['stock_max'] ?>"><?php endif; ?>
         <div class="col-md-3">
             <input type="search" name="q" class="form-control" value="<?= htmlspecialchars($filters['q']) ?>" placeholder="Produit ou marque..." autocomplete="off">
         </div>

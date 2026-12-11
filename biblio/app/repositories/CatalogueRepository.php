@@ -58,7 +58,7 @@ class CatalogueRepository
         ")->fetchAll();
     }
 
-    public function paginateLivres(string $search = '', ?int $categorieId = null, ?int $auteurId = null, string $sort = 'titre', string $dir = 'ASC', int $page = 1, int $perPage = 8, ?string $statut = null): array
+    public function paginateLivres(string $search = '', ?int $categorieId = null, ?int $auteurId = null, string $sort = 'titre', string $dir = 'ASC', int $page = 1, int $perPage = 8, ?string $statut = null, ?int $stockMax = null): array
     {
         $allowedSort = [
             'id' => 'p.id',
@@ -94,6 +94,10 @@ class CatalogueRepository
             $where[] = 'COALESCE(ps.quantite_disponible, 0) > 0';
         } elseif ($statut === 'rupture') {
             $where[] = 'COALESCE(ps.quantite_disponible, 0) <= 0';
+        }
+        if ($stockMax !== null) {
+            $where[] = 'COALESCE(ps.quantite_disponible, 0) <= :stock_max';
+            $params[':stock_max'] = $stockMax;
         }
 
         $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';

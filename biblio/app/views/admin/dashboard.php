@@ -20,7 +20,7 @@
     </div>
 
     <section class="card p-3 mb-4" aria-labelledby="titre-commandes-retard">
-        <h4 id="titre-commandes-retard" class="mb-3">⏰ Commandes en retard</h4>
+        <h4 id="titre-commandes-retard" class="mb-3"><a href="<?= BASE_URL ?>/commandes?statut=en_retard" class="text-decoration-none">⏰ Commandes en retard — voir la liste</a></h4>
         <p>Durée de prêt appliquée : 14 jours après la date de commande. Une commande est en retard si elle n'est pas rendue à sa date d'échéance.</p>
         <?php if (empty($commandesEnRetard)): ?>
             <div class="alert alert-success mb-0" role="status"><span aria-hidden="true">✓ </span>Aucune commande en retard.</div>
@@ -56,7 +56,7 @@
     <section class="card p-3 mb-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
             <div>
-                <h4 class="mb-1">Alerte de stock bas</h4>
+                <h4 class="mb-1"><a href="<?= BASE_URL ?>/gerant/produits?stock_max=<?= (int) $seuilStockBas ?>" class="text-decoration-none">Alerte de stock bas — voir la liste</a></h4>
                 <p class="text-muted mb-0">Alerte quand le stock disponible est inférieur ou égal au seuil.</p>
             </div>
             <form method="POST" action="<?= BASE_URL ?>/admin/dashboard/seuil-stock-bas" class="d-flex gap-2 align-items-end">

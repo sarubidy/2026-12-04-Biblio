@@ -30,6 +30,8 @@ class GerantController
             'q' => trim((string) ($q['q'] ?? '')),
             'categorie' => ($q['categorie'] ?? '') !== '' ? (int) $q['categorie'] : null,
             'auteur' => ($q['auteur'] ?? '') !== '' ? (int) $q['auteur'] : null,
+            'stock_max' => isset($q['stock_max']) && filter_var($q['stock_max'], FILTER_VALIDATE_INT) !== false
+                ? max(0, min(100000, (int) $q['stock_max'])) : null,
             'statut' => in_array($statut, ['en_stock', 'rupture'], true) ? $statut : '',
             'sort' => in_array($sort, ['id', 'titre', 'auteur', 'categorie', 'dispo', 'prix_achat', 'prix_vente'], true) ? $sort : 'id',
             'dir' => $dir === 'ASC' ? 'ASC' : 'DESC',
@@ -61,7 +63,7 @@ class GerantController
             'user' => AuthGuard::currentUser(),
             'pagination' => $this->catRepo->paginateLivres(
                 $filters['q'], $filters['categorie'], $filters['auteur'],
-                $filters['sort'], $filters['dir'], $page, 15, $filters['statut']
+                $filters['sort'], $filters['dir'], $page, 15, $filters['statut'], $filters['stock_max']
             ),
             'filters' => $filters,
             'auteurs' => $this->catRepo->getAuteursWithCount(),

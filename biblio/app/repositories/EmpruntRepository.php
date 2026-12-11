@@ -19,7 +19,9 @@ class EmpruntRepository
         $params = [];
 
         // En cours = au moins une ligne non clôturée ; clôturée = toutes les lignes clôturées
-        if (($filters['statut'] ?? '') === 'en_cours') {
+        if (($filters['statut'] ?? '') === 'en_retard') {
+            $where[] = "EXISTS (SELECT 1 FROM commande_ligne x WHERE x.id_commande = c.id AND x.date_retour IS NULL AND datetime(c.date_echeance) < datetime('now', 'localtime'))";
+        } elseif (($filters['statut'] ?? '') === 'en_cours') {
             $where[] = 'EXISTS (SELECT 1 FROM commande_ligne x WHERE x.id_commande = c.id AND x.date_retour IS NULL)';
         } elseif (($filters['statut'] ?? '') === 'cloturee') {
             $where[] = 'NOT EXISTS (SELECT 1 FROM commande_ligne x WHERE x.id_commande = c.id AND x.date_retour IS NULL)';

@@ -29,6 +29,7 @@
             <select id="f-statut" name="statut" class="form-select">
                 <option value="">Tous les statuts</option>
                 <option value="en_cours" <?= $filters['statut'] === 'en_cours' ? 'selected' : '' ?>>En cours (retour attendu)</option>
+                <option value="en_retard" <?= $filters['statut'] === 'en_retard' ? 'selected' : '' ?>>En retard</option>
                 <option value="cloturee" <?= $filters['statut'] === 'cloturee' ? 'selected' : '' ?>>Clôturée</option>
             </select>
         </div>
