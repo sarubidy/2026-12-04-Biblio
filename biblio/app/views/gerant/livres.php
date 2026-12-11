@@ -18,7 +18,7 @@
     <form method="POST" action="<?= BASE_URL ?>/gerant/produits" class="card p-3 mb-4">
         <h5>Ajouter un produit</h5>
         <div class="row g-2">
-            <div class="col-md-4"><input type="text" name="titre" class="form-control" placeholder="Nom du produit" required></div>
+            <div class="col-md-3"><input type="text" name="titre" class="form-control" placeholder="Nom du produit" required></div>
             <div class="col-md-3">
                 <select name="id_auteur" class="form-select" required>
                     <?php foreach ($auteurs as $a): ?>
@@ -33,8 +33,10 @@
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-1"><input type="number" name="stock" class="form-control" value="1" min="0"></div>
-            <div class="col-md-2"><button class="btn btn-success w-100" type="submit">Ajouter</button></div>
+            <div class="col-md-2"><input type="number" name="prix_achat" class="form-control" placeholder="Prix d'achat (Ar)" min="0" step="0.01" required></div>
+            <div class="col-md-2"><input type="number" name="prix_vente" class="form-control" placeholder="Prix de vente (Ar)" min="0" step="0.01" required></div>
+            <div class="col-md-1"><input type="number" name="stock" class="form-control" value="1" min="0" title="Stock"></div>
+            <div class="col-md-1"><button class="btn btn-success w-100" type="submit">Ajouter</button></div>
         </div>
     </form>
 
@@ -101,7 +103,7 @@
     <?php else: ?>
     <table class="table table-bordered bg-white align-middle">
         <thead class="table-dark"><tr>
-            <?= $th('id', 'ID') ?><?= $th('titre', 'Produit') ?><?= $th('auteur', 'Marque / Fournisseur') ?><?= $th('categorie', 'Catégorie') ?><?= $th('dispo', 'Stock dispo') ?><th>Actions</th>
+            <?= $th('id', 'ID') ?><?= $th('titre', 'Produit') ?><?= $th('auteur', 'Marque / Fournisseur') ?><?= $th('categorie', 'Catégorie') ?><?= $th('dispo', 'Stock') ?><th>Prix achat (Ar)</th><th>Prix vente (Ar)</th><th>Marge unitaire</th><th>Actions</th>
         </tr></thead>
         <tbody>
             <?php foreach ($pagination['items'] as $l): ?>
@@ -124,7 +126,10 @@
                                 <?php endforeach; ?>
                             </select>
                         </td>
-                        <td style="width:95px"><input type="number" name="stock" value="<?= (int) $l['disponible'] ?>" min="0" class="form-control form-control-sm"></td>
+                        <td style="width:80px"><input type="number" name="stock" value="<?= (int) $l['disponible'] ?>" min="0" class="form-control form-control-sm"></td>
+                        <td style="width:125px"><input type="number" name="prix_achat" value="<?= htmlspecialchars((string) $l['prix_achat']) ?>" min="0" step="0.01" class="form-control form-control-sm" required></td>
+                        <td style="width:125px"><input type="number" name="prix_vente" value="<?= htmlspecialchars((string) $l['prix_vente']) ?>" min="0" step="0.01" class="form-control form-control-sm" required></td>
+                        <td><?= number_format((float) $l['prix_vente'] - (float) $l['prix_achat'], 2, ',', ' ') ?> Ar</td>
                         <td class="d-flex gap-1">
                             <button type="submit" class="btn btn-sm btn-primary">Enregistrer</button>
                     </form>

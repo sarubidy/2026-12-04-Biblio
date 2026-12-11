@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS categorie (
 CREATE TABLE IF NOT EXISTS produit (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom VARCHAR(150) NOT NULL,
+    prix_achat DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (prix_achat >= 0),
+    prix_vente DECIMAL(12,2) NOT NULL DEFAULT 0 CHECK (prix_vente >= 0),
     id_marque INTEGER NOT NULL,
     id_categorie INTEGER NOT NULL,
     FOREIGN KEY (id_marque) REFERENCES marque(id) ON DELETE CASCADE,

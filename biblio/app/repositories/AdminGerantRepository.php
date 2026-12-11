@@ -9,12 +9,12 @@ class AdminGerantRepository
     public function __construct(private PDO $db) {}
 
     // --- GÉRANT : CRUD Produits & Liste Membres ---
-    public function createLivre(string $titre, int $auteurId, int $categorieId, int $stock): void
+    public function createLivre(string $titre, int $auteurId, int $categorieId, int $stock, float $prixAchat, float $prixVente): void
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare('INSERT INTO produit (nom, id_marque, id_categorie) VALUES (:t, :a, :c)');
-            $stmt->execute([':t' => $titre, ':a' => $auteurId, ':c' => $categorieId]);
+            $stmt = $this->db->prepare('INSERT INTO produit (nom, id_marque, id_categorie, prix_achat, prix_vente) VALUES (:t, :a, :c, :pa, :pv)');
+            $stmt->execute([':t' => $titre, ':a' => $auteurId, ':c' => $categorieId, ':pa' => $prixAchat, ':pv' => $prixVente]);
             $livreId = (int) $this->db->lastInsertId();
 
             $stDispo = $this->db->prepare('INSERT INTO produit_stock (id_produit, quantite_disponible) VALUES (:l, :q)');
@@ -26,12 +26,12 @@ class AdminGerantRepository
         }
     }
 
-    public function updateLivre(int $id, string $titre, int $auteurId, int $categorieId, int $stock): void
+    public function updateLivre(int $id, string $titre, int $auteurId, int $categorieId, int $stock, float $prixAchat, float $prixVente): void
     {
         $this->db->beginTransaction();
         try {
-            $stmt = $this->db->prepare('UPDATE produit SET nom = :t, id_marque = :a, id_categorie = :c WHERE id = :id');
-            $stmt->execute([':t' => $titre, ':a' => $auteurId, ':c' => $categorieId, ':id' => $id]);
+            $stmt = $this->db->prepare('UPDATE produit SET nom = :t, id_marque = :a, id_categorie = :c, prix_achat = :pa, prix_vente = :pv WHERE id = :id');
+            $stmt->execute([':t' => $titre, ':a' => $auteurId, ':c' => $categorieId, ':pa' => $prixAchat, ':pv' => $prixVente, ':id' => $id]);
 
             $stDispo = $this->db->prepare('
                 INSERT INTO produit_stock (id_produit, quantite_disponible) VALUES (:id, :q)
@@ -110,12 +110,23 @@ class AdminGerantRepository
     // --- ADMIN : Dashboard, Rôles & Staff (gérant / bibliothécaire) ---
     public function getDashboardMetrics(): array
     {
+        $valeurs = $this->db->query('
+            SELECT
+                COALESCE(SUM(COALESCE(ps.quantite_disponible, 0) * p.prix_achat), 0) AS valeur_stock,
+                COALESCE(SUM(COALESCE(ps.quantite_disponible, 0) * p.prix_vente), 0) AS valeur_vente_stock,
+                COALESCE(SUM(COALESCE(ps.quantite_disponible, 0) * (p.prix_vente - p.prix_achat)), 0) AS marge_potentielle
+            FROM produit p
+            LEFT JOIN produit_stock ps ON ps.id_produit = p.id
+        ')->fetch();
         return [
             'total_livres' => (int) $this->db->query('SELECT COUNT(*) FROM produit')->fetchColumn(),
             'exemplaires_dispo' => (int) $this->db->query('SELECT COALESCE(SUM(quantite_disponible), 0) FROM produit_stock')->fetchColumn(),
             'emprunts_en_cours' => (int) $this->db->query('SELECT COUNT(*) FROM commande_ligne WHERE date_retour IS NULL')->fetchColumn(),
             'emprunts_rendus' => (int) $this->db->query('SELECT COUNT(*) FROM commande_ligne WHERE date_retour IS NOT NULL')->fetchColumn(),
             'total_membres' => (int) $this->db->query('SELECT COUNT(*) FROM membre')->fetchColumn(),
+            'valeur_stock' => (float) $valeurs['valeur_stock'],
+            'valeur_vente_stock' => (float) $valeurs['valeur_vente_stock'],
+            'marge_potentielle' => (float) $valeurs['marge_potentielle'],
             'par_role' => $this->db->query('
                 SELECT r.nom, COUNT(m.id) AS total
                 FROM roles r

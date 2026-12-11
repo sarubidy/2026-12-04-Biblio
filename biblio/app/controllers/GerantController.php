@@ -31,7 +31,7 @@ class GerantController
             'categorie' => ($q['categorie'] ?? '') !== '' ? (int) $q['categorie'] : null,
             'auteur' => ($q['auteur'] ?? '') !== '' ? (int) $q['auteur'] : null,
             'statut' => in_array($statut, ['en_stock', 'rupture'], true) ? $statut : '',
-            'sort' => in_array($sort, ['id', 'titre', 'auteur', 'categorie', 'dispo'], true) ? $sort : 'id',
+            'sort' => in_array($sort, ['id', 'titre', 'auteur', 'categorie', 'dispo', 'prix_achat', 'prix_vente'], true) ? $sort : 'id',
             'dir' => $dir === 'ASC' ? 'ASC' : 'DESC',
         ];
     }
@@ -81,7 +81,12 @@ class GerantController
             if ($titre === '') {
                 throw new \RuntimeException('Le titre est obligatoire.');
             }
-            $this->repo->createLivre($titre, (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 1));
+            $prixAchat = filter_var($d['prix_achat'] ?? null, FILTER_VALIDATE_FLOAT);
+            $prixVente = filter_var($d['prix_vente'] ?? null, FILTER_VALIDATE_FLOAT);
+            if ($prixAchat === false || $prixVente === false || $prixAchat < 0 || $prixVente < 0) {
+                throw new \RuntimeException('Les prix doivent être des nombres positifs ou nuls.');
+            }
+            $this->repo->createLivre($titre, (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 1), $prixAchat, $prixVente);
             Flight::redirect(BASE_URL . '/gerant/produits?msg=' . urlencode('Livre ajouté.'));
         } catch (\Throwable $e) {
             Flight::redirect(BASE_URL . '/gerant/produits?err=' . urlencode($e->getMessage()));
@@ -94,7 +99,12 @@ class GerantController
         $d = Flight::request()->data;
 
         try {
-            $this->repo->updateLivre((int) $id, trim((string) $d['titre']), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 0));
+            $prixAchat = filter_var($d['prix_achat'] ?? null, FILTER_VALIDATE_FLOAT);
+            $prixVente = filter_var($d['prix_vente'] ?? null, FILTER_VALIDATE_FLOAT);
+            if ($prixAchat === false || $prixVente === false || $prixAchat < 0 || $prixVente < 0) {
+                throw new \RuntimeException('Les prix doivent être des nombres positifs ou nuls.');
+            }
+            $this->repo->updateLivre((int) $id, trim((string) $d['titre']), (int) $d['id_auteur'], (int) $d['id_categorie'], (int) ($d['stock'] ?? 0), $prixAchat, $prixVente);
             Flight::redirect($this->listUrl('msg', 'Livre modifié.'));
         } catch (\Throwable $e) {
             Flight::redirect($this->listUrl('err', $e->getMessage()));

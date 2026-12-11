@@ -65,6 +65,8 @@ class CatalogueRepository
             'auteur' => 'm.nom',
             'categorie' => 'c.libelle',
             'dispo' => 'ps.quantite_disponible',
+            'prix_achat' => 'p.prix_achat',
+            'prix_vente' => 'p.prix_vente',
         ];
         $orderBy = $allowedSort[$sort] ?? 'p.nom';
         $orderDir = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
@@ -107,7 +109,7 @@ class CatalogueRepository
         $total = (int) $countStmt->fetchColumn();
 
         $stmt = $this->db->prepare("
-            SELECT p.id, p.nom AS titre, p.id_marque AS id_auteur, p.id_categorie,
+            SELECT p.id, p.nom AS titre, p.prix_achat, p.prix_vente, p.id_marque AS id_auteur, p.id_categorie,
                    m.nom AS auteur_nom, m.prenoms AS auteur_prenoms,
                    c.libelle AS categorie,
                    COALESCE(ps.quantite_disponible, 0) AS disponible
